@@ -3,9 +3,10 @@
 
 Thin wrapper around ``src/render_orchestration.py::render_all_decks`` — see
 that module's docstring for the audit → resolve → budget-filter → render
-pipeline it runs per deck length. PPTX rendering is skipped with a warning
-(not a failure) when ``python-pptx`` is not installed — install it with
-``uv sync --group rendering-pptx`` to get all six artifacts.
+pipeline it runs per deck length. The renderer warns and skips PPTX when
+``python-pptx`` is unavailable. In a standalone checkout, use
+``--extra rendering-pptx`` in the locked setup from ``docs/build.md``.
+The shared Template checkout uses a ``rendering-pptx`` dependency group.
 """
 
 from __future__ import annotations
