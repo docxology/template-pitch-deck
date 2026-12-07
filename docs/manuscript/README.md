@@ -1,10 +1,20 @@
-# Deck and Manuscript Source
+# manuscript/
 
-- [Configuration](config.yaml) and [example](config.yaml.example)
-- Flagship deck: [short](deck_content_short.yaml), [medium](deck_content_medium.yaml), [long](deck_content_long.yaml)
-- Methods-paper deck: [short](deck_content_methods_short.yaml), [medium](deck_content_methods_medium.yaml), [long](deck_content_methods_long.yaml)
-- Paper: [abstract](00_abstract.md), [introduction](01_introduction.md), [architecture](02_deck_architecture.md), [content validation](03_content_and_validation.md), [reproducibility](04_reproducibility.md), [methodology](05_methodology.md), [references](99_references.md)
-- [Preamble](preamble.md) and [bibliography](references.bib)
+Two distinct things live here, deliberately kept apart:
 
-Follow [authoring](../authoring.md) to edit slides and [building](../build.md) to
-generate the decks and paper.
+1. **The pitch-deck content itself** — `deck_content_{short,medium,long}.yaml`
+   and `config.yaml`'s `deck:` block (theme, source_base_url, pitch_subject).
+   Rendered by `../scripts/20_render_decks.py` via
+   `infrastructure/rendering/{slide_deck,pptx_deck}.py` into
+   `../output/{pdf,pptx}/`. **Not** part of the standard manuscript pipeline.
+2. **A short descriptive paper about this template** — the standard
+   `00_abstract.md` … `99_references.md` chapters, `preamble.md`,
+   `references.bib` — exists so the repository's Stage 03 (infrastructure
+   manuscript renderer) produces a standard PDF for this project, exactly
+   like every sibling exemplar.
+
+> Do not confuse the two. The six pitch-deck artifacts are not this
+> manuscript's own combined PDF.
+
+Sections: `00_abstract` · `01_introduction` · `02_deck_architecture` ·
+`03_content_and_validation` · `04_reproducibility` · `99_references`.

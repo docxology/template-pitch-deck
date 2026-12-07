@@ -12,6 +12,7 @@ coordinates fetch → render → save, per the thin-orchestrator rule.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -28,18 +29,18 @@ def main(argv: list[str] | None = None) -> int:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    from chart_rendering import (
+    from template_pitch_deck.chart_rendering import (
         render_coverage_bar_chart,
         render_infra_subpackage_donut,
         render_test_count_vs_coverage_scatter,
     )
-    from coverage_chart_data import read_all_exemplar_coverage
-    from infra_facts import infra_subpackage_python_counts
-    from paths import locate_repo_root
-    from render_orchestration import _resolve_theme, load_deck_config
+    from template_pitch_deck.coverage_chart_data import read_all_exemplar_coverage
+    from template_pitch_deck.infra_facts import infra_subpackage_python_counts
+    from template_pitch_deck.paths import data_repo_root, verify_reference_inputs
+    from template_pitch_deck.render_orchestration import _resolve_theme, load_deck_config
 
     root = project_root()
-    repo_root = locate_repo_root(root)
+    repo_root = data_repo_root(root)
     theme = _resolve_theme(load_deck_config(root))
     figures_dir = root / "output" / "figures"
     figures_dir.mkdir(parents=True, exist_ok=True)
@@ -61,6 +62,20 @@ def main(argv: list[str] | None = None) -> int:
     logger.info("Wrote chart: %s (%d subpackages)", donut_path, n_subpackages)
     print(donut_path)
 
+    # Preserve the actual inputs used by these figures as pipeline data.
+    data_path = root / "output" / "data" / "chart_inputs.json"
+    data_path.parent.mkdir(parents=True, exist_ok=True)
+    data_path.write_text(
+        json.dumps(
+            {"exemplar_coverage": coverage_rows, "infrastructure_python": infra_rows},
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    print(data_path)
+    verify_reference_inputs()
     return 0
 
 

@@ -33,14 +33,14 @@ slides:
   - kind: content
     title: "How it works"
     bullets:
-      - "src/template_template/introspection.py scans infrastructure/ modules, the pipeline DAG, and the public project roster."
+      - "src/template_template/core/introspection.py scans infrastructure/ modules, the pipeline DAG, and the public project roster."
       - "metrics.py turns that scan into a dictionary of ${variable} values; inject_metrics.py substitutes them into the manuscript text."
       - "Re-running the pipeline regenerates the paper from current repository state — the citation and the artifact cannot drift apart."
 
   - kind: diagram
     title: "Two-layer architecture, at a glance"
     figure: "two_layer_architecture.png"
-    source: "CLAUDE.md"
+    source: "AGENTS.md#two-layer-architecture"
 
   - kind: stat
     title: "Proof, not adjectives"
@@ -51,7 +51,7 @@ slides:
   - kind: content
     title: "Already public"
     bullets:
-      - "Concept DOI {{PITCH_SUBJECT_DOI}}. Active platform records for the version in the reference: {{PITCH_SUBJECT_PUBLISHED_PLATFORM_COUNT}}."
+      - "Concept DOI {{PITCH_SUBJECT_DOI}}. Intended v{{PITCH_SUBJECT_VERSION}} is {{PITCH_SUBJECT_RELEASE_STATUS}}; prior v{{PITCH_SUBJECT_LAST_PUBLISHED_VERSION}} has {{PITCH_SUBJECT_LAST_PUBLISHED_PLATFORM_COUNT}} historical publication references."
       - "Licensed {{PITCH_SUBJECT_LICENSE}} — the introspection code, not only the prose, is available for a science-integrity team to audit directly."
     source: "projects/templates/template_template/manuscript/config.yaml"
 
@@ -69,7 +69,7 @@ slides:
       - "This pitch deck ({{PITCH_SUBJECT_NAME}}_pitch_short.pdf) is its own exemplar in the same monorepo — it has its own source, tests, and citable identity, separate from the DOI of the project it pitches."
       - "This deck's own DOI: {{PITCH_DECK_DOI_STATUS}}."
       - "Every slide also carries a QR code to its own standalone, citable page — see the deep-linking mechanism described later in the medium and long versions of this deck."
-    source: "https://github.com/docxology/template-pitch-deck/blob/main/docs/manuscript/config.yaml"
+    source: "projects/templates/template_pitch_deck/manuscript/config.yaml"
 
   - kind: content
     title: "The ask"

@@ -22,24 +22,20 @@ DECK_LENGTHS = ("short", "medium", "long")
 
 
 def main(argv: list[str] | None = None) -> int:
-    from content_loader import load_deck_yaml
-    from deck_audit import audit_deck
-    from deck_tokens import build_deck_tokens
-    from paths import locate_repo_root, manuscript_source_dir
-    from render_orchestration import _subject_content_prefix, load_deck_config
+    from template_pitch_deck.content_loader import load_deck_yaml
+    from template_pitch_deck.deck_audit import audit_deck
+    from template_pitch_deck.deck_tokens import build_deck_tokens
+    from template_pitch_deck.paths import data_repo_root, verify_reference_inputs
 
     root = project_root()
-    repo_root = locate_repo_root(root)
-    manuscript_dir = manuscript_source_dir(root)
-    config = load_deck_config(root)
-    subject = str(config.get("pitch_subject", "template_template"))
-    content_prefix = _subject_content_prefix(config, subject)
+    repo_root = data_repo_root(root)
+    manuscript_dir = root / "manuscript"
 
-    tokens = build_deck_tokens(repo_root, pitch_subject=subject, deck_project=root)
+    tokens = build_deck_tokens(repo_root)
 
     had_failure = False
     for length in DECK_LENGTHS:
-        content_path = manuscript_dir / f"{content_prefix}_{length}.yaml"
+        content_path = manuscript_dir / f"deck_content_{length}.yaml"
         if not content_path.is_file():
             logger.error("Missing deck content file: %s", content_path)
             had_failure = True
@@ -60,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
 
         logger.info("[%s] audit OK (%d text fields, 0 cliche hits)", length, len(result.resolved_texts or {}))
 
+    verify_reference_inputs()
     if had_failure:
         logger.error("Deck content audit FAILED — see above.")
         return 1

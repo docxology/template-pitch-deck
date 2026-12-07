@@ -1,28 +1,42 @@
-# AGENTS.md — docs/ (template_pitch_deck)
+# AGENTS.md — docs/ for template_pitch_deck
+
+Agent-facing notes for this documentation tree. The nearest authoritative
+contracts are [`../AGENTS.md`](../AGENTS.md) (exemplar), [`../src/AGENTS.md`](../src/AGENTS.md),
+[`../scripts/AGENTS.md`](../scripts/AGENTS.md), and
+[`../manuscript/AGENTS.md`](../manuscript/AGENTS.md) — each wins over this file.
 
 ## Layout
 
-- `README.md` — human entry point (what this repo is, directory map, run/test)
-- `AGENTS.md` — this file: conventions for maintaining docs/
+- `src/` — content-domain logic only; no layout/drawing code. Modules that
+  import `infrastructure.*` must be declared in
+  `../manuscript/layer_contract.yaml`'s `allow_infrastructure_imports`.
+- `scripts/` — thin orchestrators; numeric prefixes are order-sensitive
+  (audit → diagrams → render → diligence audit). They exit non-zero on real
+  failure; never mask an error with `|| true`.
+- `manuscript/` — two distinct things live there: the deck content YAMLs and
+  the standard manuscript. Do not conflate them.
 
-## Key modules (pointer, not duplication)
+## Validation gates (from repo AGENTS.md)
 
-Authoritative per-module rules live in each package's own `README.md` /
-`AGENTS.md` (`src/`, `scripts/`, `tests/`, `manuscript/`). The [root agent guide](../AGENTS.md) holds the technical specification. See [standalone operation](standalone.md) and [verification](build.md).
+1. Unresolved-token detection — `src/token_resolution.py` raises loudly on any
+   `{{TOKEN}}` with no resolved value; never silently ship a literal.
+2. Cliché denylist — `src/cliche_lint.py`, word-boundary regex, case-insensitive.
+3. Diligence/citation coverage — every slide referencing a
+   `PITCH_SUBJECT_*`/`EXEMPLAR_*` fact token needs a `source` citation; a
+   `DiligenceAuditFailure` blocks that deck length's PDF/PPTX write.
+4. Never hand-type a fact into `src/deck_tokens.py`; every value comes from a
+   live repository read, raising rather than fabricating when unavailable.
 
 ## Conventions observed in this repo
 
-- Token convention: deck content uses `{{TOKEN}}` placeholders; every token
-  must resolve from live repository facts (see `src/token_resolution.py`
-  contract) — unresolvable tokens fail loudly.
-- Cliché lint: slides are linted against a word-boundary denylist
-  (`src/cliche_lint.py`).
-- Every claim in deck content may be deep-linked to its source file
-  (`config.yaml` `source_base_url`).
-- Business logic in `src/`; `scripts/` are thin orchestrators.
+- Zero-mock tests: real YAML, real rendered files read back, real introspection.
+- Publication identifiers in `manuscript/config.yaml` are real and recorded;
+  never set a placeholder `github_repository` or fake DOI (placeholder flips
+  the PUBLISHING-STATUS block to a false "published" state).
+- Never hand-edit `output/`; regenerate through the render orchestration.
 
-## Maintaining these docs
+## How docs here are maintained
 
-Keep both files short (30–80 lines), factual, and derived only from repo
-files. Update the directory map when top-level layout changes. Do not
-duplicate module-level rules here.
+- Keep this tree short and factual; one file per concern.
+- Measured counts belong in the monorepo's generated
+  `docs/_generated/COUNTS.md`, not here.
