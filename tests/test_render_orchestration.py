@@ -4,20 +4,24 @@ from __future__ import annotations
 
 import logging
 import random
+import shutil
 from pathlib import Path
 
 import pytest
 import yaml
 from hypothesis import given, settings, strategies as st
 from pypdf import PdfReader
+from infrastructure.core.exceptions import RenderingError
 from infrastructure.rendering.slide_deck import Slide
 
-from paths import locate_repo_root, project_root
-from render_orchestration import (
+from template_pitch_deck.paths import data_repo_root, project_root
+from template_pitch_deck.render_orchestration import (
     DeckAuditFailure,
     DiligenceAuditFailure,
+    _configured_formats,
     load_deck_config,
     _preflight_all_lengths,
+    _select_pptx_renderer,
     _subject_content_prefix,
     render_all_decks,
     render_one_length,
@@ -26,7 +30,7 @@ from render_orchestration import (
 
 @pytest.fixture(scope="module")
 def repo_root():
-    return locate_repo_root(project_root())
+    return data_repo_root(project_root())
 
 
 def test_load_deck_config_reads_real_config():
@@ -34,25 +38,44 @@ def test_load_deck_config_reads_real_config():
     assert config["pitch_subject"] == "template_template"
     assert "theme" in config
     assert config["subjects"]["template_methods_paper"]["content_prefix"] == "deck_content_methods"
+    assert _configured_formats(config) == ("pdf", "pptx")
 
 
-def test_load_deck_config_prefers_nested_schema_and_supports_legacy(tmp_path: Path):
+def test_declared_pptx_format_fails_closed_without_renderer():
+    from infrastructure.core.exceptions import RenderingError
+
+    with pytest.raises(RenderingError, match="declares pptx"):
+        _select_pptx_renderer(("pdf", "pptx"), None)
+
+
+@pytest.mark.parametrize("formats", ([], ["pdf", 7], ["pdf", "keynote"], ["pptx"]))
+def test_configured_formats_reject_invalid_or_incomplete_contract(formats):
+    from infrastructure.core.exceptions import RenderingError
+
+    with pytest.raises(RenderingError):
+        _configured_formats({"formats": formats})
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"deck": {"pitch_subject": "retired"}},
+        {"deck": {"pitch_subject": "retired"}, "project_config": {"deck": {"pitch_subject": "current"}}},
+        {},
+        [],
+        None,
+        {"project_config": []},
+        {"project_config": {"deck": None}},
+        {"project_config": {"deck": []}},
+    ],
+)
+def test_load_deck_config_rejects_retired_mixed_missing_and_malformed_shapes(tmp_path: Path, payload):
     manuscript = tmp_path / "manuscript"
     manuscript.mkdir()
     config_path = manuscript / "config.yaml"
-    config_path.write_text(
-        yaml.safe_dump(
-            {
-                "deck": {"pitch_subject": "legacy"},
-                "project_config": {"deck": {"pitch_subject": "canonical"}},
-            }
-        ),
-        encoding="utf-8",
-    )
-    assert load_deck_config(tmp_path)["pitch_subject"] == "canonical"
-
-    config_path.write_text(yaml.safe_dump({"deck": {"pitch_subject": "legacy"}}), encoding="utf-8")
-    assert load_deck_config(tmp_path)["pitch_subject"] == "legacy"
+    config_path.write_text(yaml.safe_dump(payload), encoding="utf-8")
+    with pytest.raises(RenderingError):
+        load_deck_config(tmp_path)
 
 
 def test_subject_content_prefix_returns_configured_prefix_for_known_subject():
@@ -95,7 +118,7 @@ def test_subject_content_prefix_handles_malformed_subjects_shapes():
 
 
 def test_render_one_length_writes_real_pdf(tmp_path: Path, repo_root):
-    from deck_tokens import build_deck_tokens
+    from template_pitch_deck.deck_tokens import build_deck_tokens
     from infrastructure.rendering.slide_deck import DeckTheme
 
     tokens = build_deck_tokens(repo_root)
@@ -104,7 +127,7 @@ def test_render_one_length_writes_real_pdf(tmp_path: Path, repo_root):
         "short",
         project_root=tmp_path,
         repo_root=repo_root,
-        manuscript_dir=project_root() / "docs" / "manuscript",
+        manuscript_dir=project_root() / "manuscript",
         figures_dir=tmp_path / "figures",
         pdf_dir=tmp_path / "pdf",
         pptx_dir=tmp_path / "pptx",
@@ -123,6 +146,63 @@ def test_render_one_length_writes_real_pdf(tmp_path: Path, repo_root):
     standalone_dir = tmp_path / "output" / "slides_standalone" / "template_template_short"
     assert standalone_dir.is_dir()
     assert len(list(standalone_dir.glob("slide_*.md"))) > 0
+    for page in standalone_dir.glob("slide_*.md"):
+        assert "[manuscript/deck_content_short.yaml](../../../manuscript/deck_content_short.yaml)" in page.read_text()
+
+    # Real shared-renderer regression: keep full statistic text inside the
+    # measured slide width in both formats, without lowering the font floor.
+    from pptx import Presentation
+    from reportlab.pdfbase import pdfmetrics
+    from infrastructure.rendering.pptx_deck import render_pptx
+    from infrastructure.rendering.slide_deck import (
+        DeckContent,
+        MARGIN,
+        MIN_SINGLE_LINE_FONT_SIZE_PT,
+        SLIDE_TEXT_WIDTH_PT,
+        STAT_VALUE_FONT_SIZE,
+        render_pdf,
+        validate_deck_layout,
+    )
+
+    for index, value in enumerate(("89", "9 historical references")):
+        stat_deck = DeckContent(
+            title="Measured statistic",
+            slides=[Slide(kind="stat", title="Retained history", stat_value=value, stat_label="Full wording")],
+        )
+        pdf = render_pdf(stat_deck, tmp_path / f"stat-{index}.pdf")
+        pptx = render_pptx(stat_deck, tmp_path / f"stat-{index}.pptx")
+        page = PdfReader(pdf).pages[-1]
+        observations = []
+        page.extract_text(visitor_text=lambda text, _cm, tm, _font, size: observations.append((text, tuple(tm), size)))
+        observed = [(tm, size) for text, tm, size in observations if text.strip() == value]
+        assert len(observed) == 1
+        matrix, size = observed[0]
+        assert MIN_SINGLE_LINE_FONT_SIZE_PT <= size <= STAT_VALUE_FONT_SIZE
+        assert matrix[4] == pytest.approx(MARGIN)
+        assert pdfmetrics.stringWidth(value, "Helvetica-Bold", size) <= SLIDE_TEXT_WIDTH_PT
+        shape = next(shape for shape in Presentation(pptx).slides[-1].shapes if shape.text == value)
+        run = shape.text_frame.paragraphs[0].runs[0]
+        assert run.font.size.pt == size
+        assert run.font.name == "Helvetica"
+        assert run.font.bold
+        assert not shape.text_frame.word_wrap
+        assert shape.text_frame.margin_left == shape.text_frame.margin_right == 0
+        assert shape.width.pt == pytest.approx(SLIDE_TEXT_WIDTH_PT)
+        assert value in (page.extract_text() or "")
+        if index == 0:
+            assert size == STAT_VALUE_FONT_SIZE
+        else:
+            assert size < STAT_VALUE_FONT_SIZE
+
+    too_wide = DeckContent(title="Overflow", slides=[Slide(kind="stat", title="Kept", stat_value="W" * 500)])
+    with pytest.raises(RenderingError, match="minimum font size"):
+        validate_deck_layout(too_wide)
+    for renderer, extension in ((render_pdf, "pdf"), (render_pptx, "pptx")):
+        target = tmp_path / f"retained-stat.{extension}"
+        target.write_bytes(b"existing-stat-target")
+        with pytest.raises(RenderingError, match="minimum font size"):
+            renderer(too_wide, target)
+        assert target.read_bytes() == b"existing-stat-target"
 
 
 def test_render_one_length_raises_on_audit_failure(tmp_path: Path, repo_root):
@@ -196,7 +276,7 @@ def test_render_one_length_raises_on_uncited_fact_slide(tmp_path: Path, repo_roo
 
 
 def test_render_one_length_supports_second_configured_subject(tmp_path: Path, repo_root):
-    from deck_tokens import build_deck_tokens
+    from template_pitch_deck.deck_tokens import build_deck_tokens
     from infrastructure.rendering.slide_deck import DeckTheme
 
     tokens = build_deck_tokens(repo_root, pitch_subject="template_methods_paper")
@@ -204,7 +284,7 @@ def test_render_one_length_supports_second_configured_subject(tmp_path: Path, re
         "short",
         project_root=tmp_path,
         repo_root=repo_root,
-        manuscript_dir=project_root() / "docs" / "manuscript",
+        manuscript_dir=project_root() / "manuscript",
         figures_dir=tmp_path / "figures",
         pdf_dir=tmp_path / "pdf",
         pptx_dir=tmp_path / "pptx",
@@ -216,6 +296,16 @@ def test_render_one_length_supports_second_configured_subject(tmp_path: Path, re
         content_prefix="deck_content_methods",
     )
     assert written and written[0].is_file()
+    standalone_dir = tmp_path / "output" / "slides_standalone" / "template_methods_paper_short"
+    pages = list(standalone_dir.glob("slide_*.md"))
+    assert pages
+    for page in pages:
+        content = page.read_text()
+        assert (
+            "[manuscript/deck_content_methods_short.yaml](../../../manuscript/deck_content_methods_short.yaml)"
+            in content
+        )
+        assert "manuscript/deck_content_short.yaml" not in content
 
 
 def test_preflight_rejects_later_length_before_any_render(tmp_path: Path, repo_root):
@@ -238,25 +328,109 @@ def test_preflight_rejects_later_length_before_any_render(tmp_path: Path, repo_r
     assert not (tmp_path / "pdf").exists()
 
 
-@pytest.mark.slow
-def test_render_all_decks_writes_real_artifacts(repo_root):
-    """Six artifacts (PDF+PPTX) when python-pptx is installed, three (PDF-only)
-    when it isn't — PPTX is an opt-in dependency (`uv sync --group rendering-pptx`),
-    not a hard requirement, so this project's own isolated venv (as used by
-    `execute_pipeline.py --core-only`) legitimately may not have it."""
-    try:
-        import pptx  # noqa: F401
+def test_current_decks_pass_shared_layout_preflight(repo_root):
+    from template_pitch_deck.deck_tokens import build_deck_tokens
 
-        pptx_available = True
-    except ImportError:
-        pptx_available = False
+    _preflight_all_lengths(
+        manuscript_dir=project_root() / "manuscript",
+        repo_root=repo_root,
+        tokens=build_deck_tokens(repo_root),
+        content_prefix="deck_content",
+        figures_dir=project_root() / "output" / "figures",
+    )
+
+
+@pytest.mark.parametrize(
+    ("slide_payload", "error_match"),
+    (
+        (
+            {
+                "kind": "content",
+                "title": "Overflow",
+                "bullets": [("many words " * 200).strip()],
+            },
+            "protected footer/QR band",
+        ),
+        (
+            {
+                "kind": "diagram",
+                "title": "W" * 500,
+            },
+            "minimum font size",
+        ),
+    ),
+)
+def test_render_one_length_layout_failure_preserves_standalone_and_targets(
+    tmp_path: Path,
+    repo_root,
+    slide_payload: dict[str, object],
+    error_match: str,
+):
+    from infrastructure.rendering.pptx_deck import render_pptx
+    from infrastructure.rendering.slide_deck import DeckTheme
+
+    manuscript_dir = tmp_path / "manuscript"
+    manuscript_dir.mkdir()
+    (manuscript_dir / "deck_content_short.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "title": "Deck",
+                "slides": [slide_payload],
+            }
+        ),
+        encoding="utf-8",
+    )
+    standalone = tmp_path / "output" / "slides_standalone" / "template_template_short"
+    standalone.mkdir(parents=True)
+    marker = standalone / "existing.md"
+    marker.write_bytes(b"standalone-sentinel")
+    pdf_dir = tmp_path / "pdf"
+    pptx_dir = tmp_path / "pptx"
+    pdf_dir.mkdir()
+    pptx_dir.mkdir()
+    pdf_target = pdf_dir / "template_template_pitch_short.pdf"
+    pptx_target = pptx_dir / "template_template_pitch_short.pptx"
+    pdf_target.write_bytes(b"pdf-sentinel")
+    pptx_target.write_bytes(b"pptx-sentinel")
+
+    with pytest.raises(RenderingError, match=error_match):
+        render_one_length(
+            "short",
+            project_root=tmp_path,
+            repo_root=repo_root,
+            manuscript_dir=manuscript_dir,
+            figures_dir=tmp_path / "figures",
+            pdf_dir=pdf_dir,
+            pptx_dir=pptx_dir,
+            tokens={"PITCH_SUBJECT_NAME": "template_template"},
+            theme=DeckTheme(),
+            source_base_url="",
+            render_pptx_fn=render_pptx,
+            logger=logging.getLogger("test"),
+        )
+
+    assert marker.read_bytes() == b"standalone-sentinel"
+    assert pdf_target.read_bytes() == b"pdf-sentinel"
+    assert pptx_target.read_bytes() == b"pptx-sentinel"
+
+
+@pytest.mark.slow
+def test_render_all_decks_writes_real_artifacts(repo_root, tmp_path: Path):
+    """The isolated project runtime must produce all declared PDF+PPTX decks."""
+    from pptx import Presentation
 
     logger = logging.getLogger("test")
-    written = render_all_decks(project_root(), repo_root, logger)
-    assert len(written) == (6 if pptx_available else 3)
+    disposable = tmp_path / "pitch_deck"
+    shutil.copytree(project_root() / "manuscript", disposable / "manuscript")
+    shutil.copytree(project_root() / "output/figures", disposable / "output/figures")
+    written = render_all_decks(disposable, repo_root, logger)
+    assert len(written) == 6
+    assert {path.suffix for path in written} == {".pdf", ".pptx"}
     for path in written:
         assert path.is_file()
         assert path.stat().st_size > 1000
+        if path.suffix == ".pptx":
+            assert len(Presentation(path).slides) > 0
 
 
 def test_rendered_output_actually_reflects_token_value_not_a_cached_default(tmp_path: Path, repo_root):
@@ -264,12 +438,12 @@ def test_rendered_output_actually_reflects_token_value_not_a_cached_default(tmp_
     rendered PDF text changes accordingly — proves the pipeline actually
     threads the live-sourced value through to the artifact, rather than a
     hardcoded default that happens to match."""
-    from content_loader import build_deck_content, load_deck_yaml
-    from deck_tokens import build_deck_tokens
+    from template_pitch_deck.content_loader import build_deck_content, load_deck_yaml
+    from template_pitch_deck.deck_tokens import build_deck_tokens
     from infrastructure.rendering.slide_deck import SlideBudget, filter_deck_for_budget, render_pdf
 
     tokens = build_deck_tokens(repo_root)
-    raw = load_deck_yaml(project_root() / "docs" / "manuscript" / "deck_content_short.yaml")
+    raw = load_deck_yaml(project_root() / "manuscript" / "deck_content_short.yaml")
 
     real_deck = filter_deck_for_budget(build_deck_content(raw, tokens), SlideBudget.SHORT)
     real_pdf = render_pdf(real_deck, tmp_path / "real.pdf")
@@ -327,7 +501,7 @@ def test_budget_filter_property_is_prefix_preserving(slide_count: int):
     ),
 )
 def test_token_resolution_handles_adversarial_uppercase_token_sequences(names):
-    from token_resolution import resolve_tokens
+    from template_pitch_deck.token_resolution import resolve_tokens
 
     source = " ".join(f"{{{{{name}}}}}" for name in names)
     values = {name: f"value-{index}" for index, name in enumerate(names)}

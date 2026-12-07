@@ -3,10 +3,9 @@
 
 Thin wrapper around ``src/render_orchestration.py::render_all_decks`` — see
 that module's docstring for the audit → resolve → budget-filter → render
-pipeline it runs per deck length. The renderer warns and skips PPTX when
-``python-pptx`` is unavailable. In a standalone checkout, use
-``--extra rendering-pptx`` in the locked setup from ``docs/build.md``.
-The shared Template checkout uses a ``rendering-pptx`` dependency group.
+pipeline it runs per deck length. Every format declared by
+``project_config.deck.formats`` is required: the producer fails rather than
+leaving a tracked PDF or PPTX artifact stale.
 """
 
 from __future__ import annotations
@@ -27,13 +26,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pitch-subject", default=None, help="Opt-in configured subject to render")
     args = parser.parse_args(argv)
 
-    from paths import locate_repo_root
-    from render_orchestration import DeckAuditFailure, DiligenceAuditFailure, render_all_decks
+    from template_pitch_deck.paths import data_repo_root, verify_reference_inputs
+    from template_pitch_deck.render_orchestration import DeckAuditFailure, DiligenceAuditFailure, render_all_decks
 
     from infrastructure.core.exceptions import RenderingError
 
     root = project_root()
-    repo_root = locate_repo_root(root)
+    repo_root = data_repo_root(root)
 
     try:
         written = render_all_decks(root, repo_root, logger, pitch_subject=args.pitch_subject)
@@ -44,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     for path in written:
         print(path)
     logger.info("Rendered %d deck artifact(s).", len(written))
+    verify_reference_inputs()
     return 0
 
 

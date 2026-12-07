@@ -22,33 +22,30 @@ DECK_LENGTHS = ("short", "medium", "long")
 
 
 def main(argv: list[str] | None = None) -> int:
-    from content_loader import load_deck_yaml
-    from diligence_audit import diligence_rows, uncited_fact_slides
-    from paths import locate_repo_root, manuscript_source_dir
-    from render_orchestration import _subject_content_prefix, load_deck_config
+    from template_pitch_deck.content_loader import load_deck_yaml
+    from template_pitch_deck.diligence_audit import diligence_rows, uncited_fact_slides
+    from template_pitch_deck.paths import data_repo_root, verify_reference_inputs
 
     root = project_root()
-    repo_root = locate_repo_root(root)
-    manuscript_dir = manuscript_source_dir(root)
-    config = load_deck_config(root)
-    subject = str(config.get("pitch_subject", "template_template"))
-    content_prefix = _subject_content_prefix(config, subject)
+    repo_root = data_repo_root(root)
+    manuscript_dir = root / "manuscript"
 
     had_gap = False
     for length in DECK_LENGTHS:
-        content_path = manuscript_dir / f"{content_prefix}_{length}.yaml"
+        content_path = manuscript_dir / f"deck_content_{length}.yaml"
         raw = load_deck_yaml(content_path)
-        rows = diligence_rows(raw, repo_root, deck_project=root)
+        rows = diligence_rows(raw, repo_root)
         n_needs = sum(1 for r in rows if r["needs_citation"])
         n_cited = sum(1 for r in rows if r["needs_citation"] and r["has_citation"])
 
-        gaps = uncited_fact_slides(raw, repo_root, deck_project=root)
+        gaps = uncited_fact_slides(raw, repo_root)
         if gaps:
             had_gap = True
             for gap in gaps:
                 logger.error("[%s] slide %d (%r) cites a fact but has no `source`", length, gap["index"], gap["title"])
         logger.info("[%s] diligence coverage: %d/%d fact-bearing slides cited", length, n_cited, n_needs)
 
+    verify_reference_inputs()
     if had_gap:
         logger.error("Diligence audit FAILED — see above.")
         return 1
