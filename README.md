@@ -1,5 +1,7 @@
 # Template: Pitch Deck
 
+**Publication:** Template: Pitch Deck — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.21281509](https://doi.org/10.5281/zenodo.21281509) · [Cite this work](CITATION.cff)
+
 Reproducible, validated pitch-deck generation — one token-resolved content
 source renders to six real artifacts: short/medium/long decks, each as both
 PDF and PPTX.
