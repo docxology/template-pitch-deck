@@ -20,14 +20,19 @@ renderer="$PWD"
 mkdir -p projects/working
 git clone https://github.com/docxology/template-pitch-deck.git projects/working/template-pitch-deck
 cd projects/working/template-pitch-deck
-uv sync --locked --extra dev --extra rendering-pptx --python 3.14
+uv sync --locked --extra dev --python 3.14
 unset NODE_PATH NODE_OPTIONS
 ```
 
-The optional `rendering-pptx` extra installs the pinned provider in the
-project environment for the PDF/PPTX parity checks. A project environment
-without that extra supports the PDF-only path. The shared renderer has its
-own environment.
+The [project metadata](../pyproject.toml) declares `python-pptx` as a
+runtime dependency. The [shipped config](manuscript/config.yaml) requires
+both PDF and PPTX. A PDF-only build requires a formats list containing only
+`pdf`. The shared manuscript renderer has its own environment.
+
+Before running the native commands, prepare the
+[standalone SDK and complete-source DATA](../AGENTS.md#standalone-complete-source-data)
+and stage the authored `docs/manuscript/` inputs at the project-root
+`manuscript/` paths read by the native producers.
 
 ## Run the native tests and build the decks
 

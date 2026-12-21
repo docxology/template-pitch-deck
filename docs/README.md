@@ -48,6 +48,7 @@ read-only input, never an ambient import provider.
 
 - [`AGENTS.md`](AGENTS.md) — agent-facing layout, gates, and conventions.
 - [Manuscript-specific rules](manuscript/AGENTS.md).
+- [API and command reference](api/README.md).
 - [Source guide](source.md) and [script guide](scripts.md).
 
 ## Status
