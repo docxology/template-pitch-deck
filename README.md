@@ -8,9 +8,7 @@ PDF and PPTX.
 
 **Location:** git-tracked public exemplar at `projects/templates/template_pitch_deck/` in the public template checkout.
 
-The standalone repository root corresponds to that project directory and
-tracks its authored manuscript and deck configuration under `docs/manuscript/`.
-In the Template monorepo, the bundled project uses `manuscript/`.
+The standalone repository root corresponds to that project directory.
 `projects/templates/...`, `scripts/pipeline/`, `scripts/audit/`, and sibling
 project paths below are **monorepo-root** references, not local standalone files.
 Standalone execution uses the genuine installed SDK plus admitted complete-source
@@ -81,10 +79,10 @@ _Status legend: ✅ published (durable identifier recorded in `config.yaml`) · 
 ## Overview
 
 - **Rendering primitives (generic, new to this repo):** `infrastructure/rendering/slide_deck.py` (ReportLab PDF) and `infrastructure/rendering/pptx_deck.py` (python-pptx, opt-in) — both consume the same `DeckContent` model, exact Helvetica glyph-width fitter, and precomputed content-line layout, so identical content carries identical slide counts, text, fitted title sizes, and body line breaks. Layout validation fails before replacing an artifact when a title cannot fit at the legibility floor or body text would enter the protected QR/footer band. The PPTX renderer rewrites OOXML ZIP metadata to fixed timestamps after save, making identical decks byte-identical across runs. `infrastructure/rendering/mermaid_figure.py` renders standalone Mermaid diagrams to PNG for embedding.
-- **Theme:** black + white base plus three configurable highlight colors (`infrastructure.rendering.slide_deck.DeckTheme`), set under `docs/manuscript/config.yaml`'s `project_config.deck.theme` block. Ships monochrome red by default; `config.yaml.example` demonstrates a distinct multi-accent palette.
+- **Theme:** black + white base plus three configurable highlight colors (`infrastructure.rendering.slide_deck.DeckTheme`), set under `manuscript/config.yaml`'s `project_config.deck.theme` block. Ships monochrome red by default; `config.yaml.example` demonstrates a distinct multi-accent palette.
 - **Slide variety:** six layout kinds — `title`, `section`, `content`, `stat` (large highlighted number + label), `quote` (pull-quote + attribution), `diagram` (full-bleed figure) — sized for real presentation use (36pt titles, 18pt body, 68pt stat callouts), not default-document body text.
 - **Six real visualizations, two chart families:** `scripts/15_generate_diagrams.py` renders three Mermaid flowcharts (two-layer architecture, the actual 10-stage core pipeline, a 9-node integrity-gate stack — every node names a real file/script in this repo); `scripts/16_generate_charts.py` renders three matplotlib charts via `src/chart_rendering.py` — a per-exemplar coverage bar chart, a test-count-vs-coverage scatter, and a donut chart of `infrastructure/`'s own subpackage sizes (`src/infra_facts.py`, live `git ls-files` counts). Donut percentage labels choose theme-black or theme-white from the real wedge artist's alpha-composited color and fail if neither reaches a 4.5:1 contrast ratio. All six read real repo state; none are decorative-only shapes.
-- **Diligence deep-links, two layers deep, and gate-enforced:** any slide may carry a `source` citation (a repo-relative path); `docs/manuscript/config.yaml`'s `project_config.deck.source_base_url` turns it into a real clickable hyperlink in both the PDF and the PPTX. `src/diligence_audit.py`'s citation-coverage check runs both as a standalone script (`scripts/30_audit_diligence.py`) AND inside `render_orchestration.py` itself — an uncited fact-bearing slide blocks that deck length's render, not just a separate skippable check. **Every slide also gets its own scannable QR code** (`src/standalone_slides.py`) pointing at that exact slide's own standalone, real, citable Markdown page under `output/slides_standalone/` — so a photo of a projected or printed slide traces back to its precise source, not just the deck as a whole (the QR resolves once `output/` is committed and pushed; it's a real generated file locally either way).
+- **Diligence deep-links, two layers deep, and gate-enforced:** any slide may carry a `source` citation (a repo-relative path); `manuscript/config.yaml`'s `project_config.deck.source_base_url` turns it into a real clickable hyperlink in both the PDF and the PPTX. `src/diligence_audit.py`'s citation-coverage check runs both as a standalone script (`scripts/30_audit_diligence.py`) AND inside `render_orchestration.py` itself — an uncited fact-bearing slide blocks that deck length's render, not just a separate skippable check. **Every slide also gets its own scannable QR code** (`src/standalone_slides.py`) pointing at that exact slide's own standalone, real, citable Markdown page under `output/slides_standalone/` — so a photo of a projected or printed slide traces back to its precise source, not just the deck as a whole (the QR resolves once `output/` is committed and pushed; it's a real generated file locally either way).
 - **A "Scientific integrity, by construction" content section** (medium/long decks): enumerates the project's own real integrity mechanisms — CI-enforced no-mocks policy, coverage floors, the reproducibility invariant, the gate stack, and the per-exemplar coverage chart — reviewed by both an Advisor second opinion and a Cato cross-vendor audit before shipping (see `ISA.md` Decisions for what each caught and how it was fixed).
 - **A complete public-roster proof without body-text shrinkage** (medium/long decks): every live exemplar name occupies a dedicated cited roster slide, followed by a second slide carrying the two original concrete-instance and uniform-contract claims with the same source. Executable content tests derive the exact roster from `PUBLIC_PROJECT_NAMES` and bind each authored deck to its declared budget.
 - **A "What's actually inside infrastructure/" content section** (medium/long decks): live subpackage/file counts (`src/infra_facts.py`, reusing the same introspection `docs/_generated/COUNTS.md` is built from) plus the subpackage-size donut chart — the shared infra layer is a real, inspectable inventory, not an asserted abstraction.
@@ -113,14 +111,14 @@ uv run pytest projects/templates/template_pitch_deck/tests/ \
 The project's own runtime dependencies include `python-pptx` because
 `project_config.deck.formats` declares both PDF and PPTX. The canonical
 producer fails if a declared format is unavailable. Mermaid is likewise a
-required Stage-02 producer for this exemplar: run `npm ci` at the Template
-monorepo root and put the pinned `node_modules/.bin/mmdc` on `PATH` as shown above.
+required Stage-02 producer for this exemplar: run `npm ci` at the repository
+root and put the pinned `node_modules/.bin/mmdc` on `PATH` as shown above.
 
 ## Directory Structure
 
 | Folder | Contents |
 |--------|----------|
-| `docs/manuscript/` | `deck_content_{short,medium,long}.yaml` (the pitch content), `config.yaml` (+ `.example`), plus the standard "about this template" manuscript chapters |
+| `manuscript/` | `deck_content_{short,medium,long}.yaml` (the pitch content), `config.yaml` (+ `.example`), plus the standard "about this template" manuscript chapters |
 | `scripts/` | Thin orchestrators: `10_audit_deck_content.py`, `15_generate_diagrams.py`, `16_generate_charts.py`, `20_render_decks.py`, `30_audit_diligence.py` |
 | `src/` | Content loading, token resolution, cliché lint, diligence audit, repo-fact sourcing — no layout/drawing code |
 | `tests/` | Full suite, 90%+ coverage on `src/` |
@@ -138,7 +136,7 @@ monorepo root and put the pinned `node_modules/.bin/mmdc` on `PATH` as shown abo
 ## Template integrity
 
 - Forward backlog: [`TODO.md`](TODO.md).
-- [Example config for customization](docs/manuscript/config.yaml.example).
+- Copy-and-customize config: [`manuscript/config.yaml.example`](manuscript/config.yaml.example).
 - Project validation: `uv run pytest projects/templates/template_pitch_deck/tests/ --cov=projects/templates/template_pitch_deck/src --cov-fail-under=90`.
 - Repo drift validation: `uv run python scripts/audit/check_template_drift.py --strict`.
 
@@ -158,5 +156,5 @@ Bound infrastructure file counts use the retained native Root Git inventory from
 
 Default CI builds this template's wheel and runs focused behavioral tests. Further
 hardening can add native slide rendering, accessibility and independently sourced diligence checks. The complete suites and native/provider acceptance remain opt-in;
-see [functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md) for commands
+see [functional CI and hardening](../../../docs/development/ci.md) for commands
 and the evidence each lane establishes.

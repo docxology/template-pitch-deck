@@ -13,13 +13,10 @@ this project owns content, validation, and orchestration. See the repo
 
 ## Directory map
 
-Paths are relative to the standalone repository root. The bundled project
-in the Template monorepo uses `manuscript/` for the same authored inputs.
-
 | Path | Role |
 | --- | --- |
 | `src/` | Content loading, `{{TOKEN}}` resolution, cliché lint, diligence audit, live-repo fact tokens, chart rendering, render orchestration |
-| `docs/manuscript/` | Deck content YAMLs (`deck_content_*.yaml`) + the standard about-this-template manuscript (`00_abstract.md` … `99_references.md`) |
+| `manuscript/` | Deck content YAMLs (`deck_content_*.yaml`) + the standard about-this-template manuscript (`00_abstract.md` … `99_references.md`) |
 | `scripts/` | Thin orchestrators: audit → diagrams → charts → render → diligence audit |
 | `tests/` | Zero-mock tests; rendered PDF/PPTX read back with `pypdf`/`python-pptx` |
 | `output/` | `pdf/`, `pptx/`, `figures/`, `slides_standalone/` (never hand-edited) |
@@ -47,11 +44,9 @@ read-only input, never an ambient import provider.
 ## Documentation in this tree
 
 - [`AGENTS.md`](AGENTS.md) — agent-facing layout, gates, and conventions.
-- [Manuscript-specific rules](manuscript/AGENTS.md).
-- [API and command reference](api/README.md).
-- [Source guide](source.md) and [script guide](scripts.md).
+- Manuscript-specific rules: [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md).
 
 ## Status
 
-Publication-track exemplar: `docs/manuscript/` is complete and gate-guarded; this
+Publication-track exemplar: `manuscript/` is complete and gate-guarded; this
 docs/ tree was added by the docs-audit pass of 2026-08-29.

@@ -19,12 +19,9 @@ cliché, and every claim optionally deep-linked to its source file.
 
 ## Architecture
 
-The tree below is the standalone export. In the Template monorepo, the
-bundled project keeps its authored files under `manuscript/`.
-
 ```text
 template_pitch_deck/
-├── docs/manuscript/
+├── manuscript/
 │   ├── deck_content_{short,medium,long}.yaml   # the pitch content itself
 │   ├── config.yaml                              # project_config.deck: theme, source URL, subject
 │   └── 00_abstract.md … 99_references.md        # standard "about this template" manuscript
@@ -154,7 +151,7 @@ uv run python projects/templates/template_pitch_deck/scripts/30_audit_diligence.
 ## See also
 
 - [`README.md`](README.md)
-- [Manuscript guide](docs/manuscript/README.md)
+- [`manuscript/README.md`](manuscript/README.md)
 - [`src/README.md`](src/README.md)
 - Memory and decision records: [`../../../docs/rules/memory_and_decision_records.md`](https://github.com/docxology/template/blob/main/docs/rules/memory_and_decision_records.md)
 

@@ -3,19 +3,17 @@
 Agent-facing notes for this documentation tree. The nearest authoritative
 contracts are [`../AGENTS.md`](../AGENTS.md) (exemplar), [`../src/AGENTS.md`](../src/AGENTS.md),
 [`../scripts/AGENTS.md`](../scripts/AGENTS.md), and
-[manuscript agent guide](manuscript/AGENTS.md) — each wins over this file.
+[`../manuscript/AGENTS.md`](../manuscript/AGENTS.md) — each wins over this file.
 
 ## Layout
 
-Paths in the list are relative to the standalone repository root.
-
 - `src/` — content-domain logic only; no layout/drawing code. Modules that
   import `infrastructure.*` must be declared in
-  [`docs/manuscript/layer_contract.yaml`](manuscript/layer_contract.yaml)'s `allow_infrastructure_imports`.
+  `../manuscript/layer_contract.yaml`'s `allow_infrastructure_imports`.
 - `scripts/` — thin orchestrators; numeric prefixes are order-sensitive
   (audit → diagrams → render → diligence audit). They exit non-zero on real
   failure; never mask an error with `|| true`.
-- `docs/manuscript/` — two distinct things live there: the deck content YAMLs and
+- `manuscript/` — two distinct things live there: the deck content YAMLs and
   the standard manuscript. Do not conflate them.
 
 ## Validation gates (from repo AGENTS.md)
@@ -32,7 +30,7 @@ Paths in the list are relative to the standalone repository root.
 ## Conventions observed in this repo
 
 - Zero-mock tests: real YAML, real rendered files read back, real introspection.
-- Publication identifiers in `docs/manuscript/config.yaml` are real and recorded;
+- Publication identifiers in `manuscript/config.yaml` are real and recorded;
   never set a placeholder `github_repository` or fake DOI (placeholder flips
   the PUBLISHING-STATUS block to a false "published" state).
 - Never hand-edit `output/`; regenerate through the render orchestration.
