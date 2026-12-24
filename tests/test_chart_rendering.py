@@ -115,6 +115,21 @@ def test_donut_autotext_contrast_fails_closed_for_unreadable_theme():
     plt.close(fig)
 
 
+def test_donut_autotext_contrast_accounts_for_artist_level_alpha():
+    """An opaque wedge passes, but its translucent rendering drops below 4.5:1."""
+    theme = DeckTheme(black="#555555", white="#BBBBBB", highlight_1="#0A0A0A")
+    fig, ax = plt.subplots()
+    wedges, _labels, autotexts = ax.pie([100], colors=[theme.highlight_1], autopct="%1.0f%%")
+
+    ratios = _apply_donut_autotext_contrast(wedges, autotexts, theme)
+    assert min(ratios) >= 4.5
+
+    wedges[0].set_alpha(0.55)
+    with pytest.raises(ValueError, match=r"4\.5:1 contrast floor"):
+        _apply_donut_autotext_contrast(wedges, autotexts, theme)
+    plt.close(fig)
+
+
 def test_charts_produce_different_bytes_for_different_data(tmp_path: Path, coverage_rows):
     path_a = tmp_path / "a.png"
     path_b = tmp_path / "b.png"

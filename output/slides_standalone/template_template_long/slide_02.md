@@ -1,6 +1,6 @@
 # The problem
 
-*Slide 2 of 56 — template_template pitch, long deck — kind: `content`*
+*Slide 2 of 57 — template_template pitch, long deck — kind: `content`*
 
 - Research groups publish claims about their own tools and pipelines that no one outside the team can re-check.
 - Manuscripts describing infrastructure go stale the moment the infrastructure changes underneath them.
@@ -9,6 +9,6 @@
 ---
 
 **Full deck:** [PDF](../../pdf/template_template_pitch_long.pdf) · [PPTX](../../pptx/template_template_pitch_long.pptx)
-**Deck content source:** [manuscript/deck_content_long.yaml](../../../manuscript/deck_content_long.yaml)
+**Deck content source:** [docs/manuscript/deck_content_long.yaml](../../../docs/manuscript/deck_content_long.yaml)
 
 *This page is generated — it exists so a QR code on the rendered slide can point somewhere real and citable on GitHub, not just at the deck as a whole. Regenerate via `scripts/20_render_decks.py`; do not hand-edit.*

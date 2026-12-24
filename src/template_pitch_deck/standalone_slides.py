@@ -19,11 +19,14 @@ it" starting from nothing but a photo of the slide.
 from __future__ import annotations
 
 import dataclasses
+import os
 import re
 import shutil
 from pathlib import Path
 
 from infrastructure.rendering.slide_deck import DeckContent, Slide, source_url
+
+from template_pitch_deck.paths import manuscript_source_dir
 
 STANDALONE_SUBDIR = "slides_standalone"
 
@@ -84,9 +87,13 @@ def standalone_slide_markdown(
     pitch_subject: str,
     source_base_url: str,
     content_prefix: str = "deck_content",
+    content_source: str | None = None,
+    content_label: str | None = None,
 ) -> str:
     """Render one slide's standalone Markdown page."""
     _validate_path_segment(content_prefix, what="content_prefix")
+    content_source = content_source or f"../../../manuscript/{content_prefix}_{length}.yaml"
+    content_label = content_label or content_source
     lines: list[str] = []
     title = slide.title or f"({slide.kind} slide)"
     lines.append(f"# {title}")
@@ -112,7 +119,7 @@ def standalone_slide_markdown(
         f"[PPTX](../../pptx/{pitch_subject}_pitch_{length}.pptx)"
     )
     lines.append(
-        f"**Deck content source:** [manuscript/{content_prefix}_{length}.yaml](../../../manuscript/{content_prefix}_{length}.yaml)"
+        f"**Deck content source:** [{content_label}]({content_source})"
     )
     lines.append("")
     lines.append(
@@ -131,6 +138,7 @@ def write_standalone_slides(
     project_root: Path,
     source_base_url: str,
     content_prefix: str = "deck_content",
+    manuscript_dir: Path | None = None,
 ) -> list[Path]:
     """Write one standalone Markdown file per slide; return the written paths.
 
@@ -149,6 +157,13 @@ def write_standalone_slides(
     if standalone_dir.is_dir():
         shutil.rmtree(standalone_dir)
     standalone_dir.mkdir(parents=True, exist_ok=True)
+    manuscript_dir = manuscript_dir if manuscript_dir is not None else manuscript_source_dir(project_root)
+    content_path = manuscript_dir / f"{content_prefix}_{length}.yaml"
+    content_source = os.path.relpath(content_path, standalone_dir)
+    try:
+        content_label = content_path.resolve().relative_to(project_root.resolve()).as_posix()
+    except ValueError:
+        content_label = content_source
 
     written: list[Path] = []
     for index, slide in enumerate(deck.slides, start=1):
@@ -161,6 +176,8 @@ def write_standalone_slides(
             pitch_subject=pitch_subject,
             source_base_url=source_base_url,
             content_prefix=content_prefix,
+            content_source=content_source,
+            content_label=content_label,
         )
         out_path.write_text(content, encoding="utf-8")
         written.append(out_path)

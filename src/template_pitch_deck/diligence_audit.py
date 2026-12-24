@@ -20,7 +20,7 @@ FACT_TOKEN_PREFIXES: tuple[str, ...] = ("PITCH_SUBJECT_", "EXEMPLAR_", "SECOND_E
 def slide_text_blob(slide: dict) -> str:
     """Concatenate every prose field on a raw slide dict for token scanning."""
     parts = [slide.get("title", ""), *slide.get("bullets", [])]
-    for field_name in ("stat_value", "stat_label", "quote_text", "quote_attribution"):
+    for field_name in ("stat_value", "stat_label", "quote_text", "quote_attribution", "notes"):
         if slide.get(field_name):
             parts.append(slide[field_name])
     return " ".join(parts)
@@ -44,15 +44,17 @@ def _citation_exists_on_disk(source: str, repo_root: Path) -> bool:
 
     Absolute URLs (already checked reachable by nothing here — this project
     never fetches over the network) are trusted as-is. A repo-relative path
-    is checked against the filesystem so a typo'd/renamed/deleted citation
-    fails the gate the same way a missing citation does, rather than reading
-    as "verified" while silently pointing at nothing (red-team finding,
-    2026-07-09). Every audit requires its repository root so relative citations
-    are checked against the declared source tree.
+    must resolve to a real file inside the repository: directories, absolute
+    filesystem paths, and ``..`` traversal outside the repo all fail closed
+    rather than reading as "verified" (red-team finding, 2026-07-09). Every
+    audit requires its repository root so relative citations are checked
+    against the declared source tree.
     """
     if source.startswith("http://") or source.startswith("https://"):
         return True
-    return (repo_root / source).exists()
+    root = repo_root.resolve()
+    candidate = (root / source).resolve()
+    return candidate.is_file() and candidate.is_relative_to(root)
 
 
 def diligence_rows(raw: dict, repo_root: Path) -> list[dict]:

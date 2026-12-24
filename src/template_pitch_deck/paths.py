@@ -26,6 +26,18 @@ def locate_repo_root(from_path: Path) -> Path:
     raise FileNotFoundError(f"Could not locate template repo root from {from_path}")
 
 
+def manuscript_source_dir(project: Path) -> Path:
+    """Find the canonical manuscript directory for a checkout.
+
+    The standalone carrier ships its authored content under
+    ``docs/manuscript/`` while monorepo checkouts keep it at ``manuscript/``.
+    """
+    canonical = project / "docs" / "manuscript"
+    if canonical.is_dir():
+        return canonical
+    return project / "manuscript"
+
+
 def project_root() -> Path:
     """Return this project's own root directory (``.../template_pitch_deck``)."""
     return Path(__file__).resolve().parents[2]
@@ -49,4 +61,11 @@ def verify_reference_inputs() -> None:
     _REFERENCE.verify()
 
 
-__all__ = ["locate_repo_root", "project_root", "data_repo_root", "reference_tracked_paths", "verify_reference_inputs"]
+__all__ = [
+    "locate_repo_root",
+    "manuscript_source_dir",
+    "project_root",
+    "data_repo_root",
+    "reference_tracked_paths",
+    "verify_reference_inputs",
+]

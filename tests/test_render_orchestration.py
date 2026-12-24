@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import random
+import re
 import shutil
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from pypdf import PdfReader
 from infrastructure.core.exceptions import RenderingError
 from infrastructure.rendering.slide_deck import Slide
 
-from template_pitch_deck.paths import data_repo_root, project_root
+from template_pitch_deck.paths import data_repo_root, manuscript_source_dir, project_root
 from template_pitch_deck.render_orchestration import (
     DeckAuditFailure,
     DiligenceAuditFailure,
@@ -23,6 +24,8 @@ from template_pitch_deck.render_orchestration import (
     _preflight_all_lengths,
     _select_pptx_renderer,
     _subject_content_prefix,
+    audit_subject_targets,
+    configured_deck_lengths,
     render_all_decks,
     render_one_length,
 )
@@ -117,6 +120,48 @@ def test_subject_content_prefix_handles_malformed_subjects_shapes():
     assert _subject_content_prefix({"subjects": {"x": "not-a-dict-either"}}, "x") == "deck_content"
 
 
+def test_audit_subject_targets_covers_configured_secondary_subject():
+    targets = audit_subject_targets(project_root())
+    assert targets[0] == ("template_template", "deck_content")
+    assert ("template_methods_paper", "deck_content_methods") in targets
+
+
+def test_audit_subject_targets_honours_explicit_subject_override():
+    assert audit_subject_targets(project_root(), "template_methods_paper") == [
+        ("template_methods_paper", "deck_content_methods")
+    ]
+
+
+def test_configured_deck_lengths_reads_real_config():
+    assert configured_deck_lengths(load_deck_config(project_root())) == ("short", "medium", "long")
+
+
+@pytest.mark.parametrize("lengths", ([], ["short", "extra"], "short", ["short", 7]))
+def test_configured_deck_lengths_rejects_invalid_declarations(lengths):
+    with pytest.raises(RenderingError):
+        configured_deck_lengths({"lengths": lengths})
+
+
+def test_second_subject_decks_pass_audit_with_their_own_tokens(repo_root):
+    from template_pitch_deck.content_loader import load_deck_yaml
+    from template_pitch_deck.deck_audit import audit_deck
+    from template_pitch_deck.deck_tokens import build_deck_tokens
+
+    tokens = build_deck_tokens(repo_root, pitch_subject="template_methods_paper")
+    for length in configured_deck_lengths(load_deck_config(project_root())):
+        raw = load_deck_yaml(manuscript_source_dir(project_root()) / f"deck_content_methods_{length}.yaml")
+        assert audit_deck(length, raw, tokens).ok
+
+
+def test_second_subject_negative_fixture_fails_token_audit():
+    from template_pitch_deck.deck_audit import audit_deck
+
+    raw = {"title": "{{MISSING_SECOND_SUBJECT_TOKEN}}", "slides": []}
+    result = audit_deck("short", raw, {"PITCH_SUBJECT_NAME": "template_methods_paper"})
+    assert result.ok is False
+    assert "MISSING_SECOND_SUBJECT_TOKEN" in result.unresolved_error
+
+
 def test_render_one_length_writes_real_pdf(tmp_path: Path, repo_root):
     from template_pitch_deck.deck_tokens import build_deck_tokens
     from infrastructure.rendering.slide_deck import DeckTheme
@@ -127,7 +172,7 @@ def test_render_one_length_writes_real_pdf(tmp_path: Path, repo_root):
         "short",
         project_root=tmp_path,
         repo_root=repo_root,
-        manuscript_dir=project_root() / "manuscript",
+        manuscript_dir=manuscript_source_dir(project_root()),
         figures_dir=tmp_path / "figures",
         pdf_dir=tmp_path / "pdf",
         pptx_dir=tmp_path / "pptx",
@@ -147,7 +192,12 @@ def test_render_one_length_writes_real_pdf(tmp_path: Path, repo_root):
     assert standalone_dir.is_dir()
     assert len(list(standalone_dir.glob("slide_*.md"))) > 0
     for page in standalone_dir.glob("slide_*.md"):
-        assert "[manuscript/deck_content_short.yaml](../../../manuscript/deck_content_short.yaml)" in page.read_text()
+        content = page.read_text()
+        link = re.search(r"\*\*Deck content source:\*\* \[([^\]]+)\]\(([^)]+)\)", content)
+        assert link is not None
+        assert link.group(1).endswith("docs/manuscript/deck_content_short.yaml")
+        assert link.group(2).endswith("docs/manuscript/deck_content_short.yaml")
+        assert (page.parent / link.group(2)).resolve().is_file()
 
     # Real shared-renderer regression: keep full statistic text inside the
     # measured slide width in both formats, without lowering the font floor.
@@ -284,7 +334,7 @@ def test_render_one_length_supports_second_configured_subject(tmp_path: Path, re
         "short",
         project_root=tmp_path,
         repo_root=repo_root,
-        manuscript_dir=project_root() / "manuscript",
+        manuscript_dir=manuscript_source_dir(project_root()),
         figures_dir=tmp_path / "figures",
         pdf_dir=tmp_path / "pdf",
         pptx_dir=tmp_path / "pptx",
@@ -301,11 +351,11 @@ def test_render_one_length_supports_second_configured_subject(tmp_path: Path, re
     assert pages
     for page in pages:
         content = page.read_text()
-        assert (
-            "[manuscript/deck_content_methods_short.yaml](../../../manuscript/deck_content_methods_short.yaml)"
-            in content
-        )
-        assert "manuscript/deck_content_short.yaml" not in content
+        link = re.search(r"\*\*Deck content source:\*\* \[([^\]]+)\]\(([^)]+)\)", content)
+        assert link is not None
+        assert link.group(2).endswith("docs/manuscript/deck_content_methods_short.yaml")
+        assert (page.parent / link.group(2)).resolve().is_file()
+        assert "deck_content_short.yaml" not in content
 
 
 def test_preflight_rejects_later_length_before_any_render(tmp_path: Path, repo_root):
@@ -332,7 +382,7 @@ def test_current_decks_pass_shared_layout_preflight(repo_root):
     from template_pitch_deck.deck_tokens import build_deck_tokens
 
     _preflight_all_lengths(
-        manuscript_dir=project_root() / "manuscript",
+        manuscript_dir=manuscript_source_dir(project_root()),
         repo_root=repo_root,
         tokens=build_deck_tokens(repo_root),
         content_prefix="deck_content",
@@ -421,7 +471,7 @@ def test_render_all_decks_writes_real_artifacts(repo_root, tmp_path: Path):
 
     logger = logging.getLogger("test")
     disposable = tmp_path / "pitch_deck"
-    shutil.copytree(project_root() / "manuscript", disposable / "manuscript")
+    shutil.copytree(project_root() / "docs/manuscript", disposable / "docs/manuscript")
     shutil.copytree(project_root() / "output/figures", disposable / "output/figures")
     written = render_all_decks(disposable, repo_root, logger)
     assert len(written) == 6
@@ -443,7 +493,7 @@ def test_rendered_output_actually_reflects_token_value_not_a_cached_default(tmp_
     from infrastructure.rendering.slide_deck import SlideBudget, filter_deck_for_budget, render_pdf
 
     tokens = build_deck_tokens(repo_root)
-    raw = load_deck_yaml(project_root() / "manuscript" / "deck_content_short.yaml")
+    raw = load_deck_yaml(manuscript_source_dir(project_root()) / "deck_content_short.yaml")
 
     real_deck = filter_deck_for_budget(build_deck_content(raw, tokens), SlideBudget.SHORT)
     real_pdf = render_pdf(real_deck, tmp_path / "real.pdf")

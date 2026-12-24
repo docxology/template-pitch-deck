@@ -14,6 +14,7 @@ from template_pitch_deck.content_loader import build_deck_content, load_deck_yam
 from template_pitch_deck.deck_audit import audit_deck
 from template_pitch_deck.deck_tokens import build_deck_tokens
 from template_pitch_deck.diligence_audit import uncited_fact_slides
+from template_pitch_deck.paths import manuscript_source_dir
 from template_pitch_deck.standalone_slides import attach_qr_urls, write_standalone_slides
 
 from infrastructure.core.exceptions import RenderingError
@@ -46,7 +47,7 @@ class DiligenceAuditFailure(RuntimeError):
 
 def load_deck_config(project_root: Path) -> dict:
     """Require the sole current project_config.deck namespace."""
-    config_path = project_root / "manuscript" / "config.yaml"
+    config_path = manuscript_source_dir(project_root) / "config.yaml"
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     if not isinstance(config, dict):
         raise RenderingError("manuscript/config.yaml must be a mapping")
@@ -156,6 +157,7 @@ def render_one_length(
         project_root=project_root,
         source_base_url=source_base_url,
         content_prefix=content_prefix,
+        manuscript_dir=manuscript_dir,
     )
     logger.info("[%s] wrote %d standalone slide page(s)", length, len(standalone_paths))
     deck_with_qr = attach_qr_urls(
@@ -189,6 +191,35 @@ def _subject_content_prefix(deck_config: dict, pitch_subject: str) -> str:
     return "deck_content"
 
 
+def configured_deck_lengths(deck_config: dict) -> tuple[str, ...]:
+    """Return the declared deck lengths in declaration order, defaulting to all."""
+    raw_lengths = deck_config.get("lengths", DECK_LENGTHS)
+    if not isinstance(raw_lengths, list) or not raw_lengths:
+        raise RenderingError("deck.lengths must be a non-empty list of deck lengths")
+    if any(not isinstance(length, str) or length not in DECK_LENGTHS for length in raw_lengths):
+        raise RenderingError("deck.lengths must only declare supported deck lengths")
+    return tuple(dict.fromkeys(raw_lengths))
+
+
+def audit_subject_targets(project_root: Path, pitch_subject: str | None = None) -> list[tuple[str, str]]:
+    """Return ``(pitch_subject, content_prefix)`` pairs the standalone audits must cover.
+
+    With no override the configured default subject comes first, followed by
+    every other subject declared under ``project_config.deck.subjects`` so a
+    second-subject deck is never left unaudited.
+    """
+    deck_config = load_deck_config(project_root)
+    default_subject = deck_config.get("pitch_subject", "template_template")
+    if not isinstance(default_subject, str) or not default_subject:
+        raise RenderingError("deck.pitch_subject must be a non-empty string")
+    if pitch_subject is not None:
+        return [(pitch_subject, _subject_content_prefix(deck_config, pitch_subject))]
+    subjects = deck_config.get("subjects", {})
+    configured = [name for name in subjects if isinstance(name, str)] if isinstance(subjects, dict) else []
+    ordered = [default_subject, *(name for name in configured if name != default_subject)]
+    return [(subject, _subject_content_prefix(deck_config, subject)) for subject in ordered]
+
+
 def _preflight_all_lengths(
     *,
     manuscript_dir: Path,
@@ -220,7 +251,7 @@ def render_all_decks(
     pitch_subject: str | None = None,
 ) -> list[Path]:
     """Render all three lengths. Raises `DeckAuditFailure`/`RenderingError` on any failure."""
-    manuscript_dir = project_root / "manuscript"
+    manuscript_dir = manuscript_source_dir(project_root)
     figures_dir = project_root / "output" / "figures"
     pdf_dir = project_root / "output" / "pdf"
     pptx_dir = project_root / "output" / "pptx"
@@ -278,6 +309,8 @@ __all__ = [
     "_preflight_all_lengths",
     "_select_pptx_renderer",
     "_subject_content_prefix",
+    "audit_subject_targets",
+    "configured_deck_lengths",
     "load_deck_config",
     "render_one_length",
     "render_all_decks",

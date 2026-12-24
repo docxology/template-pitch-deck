@@ -78,8 +78,8 @@ PIPELINE_STAGES_MERMAID = """flowchart TB
 # aspirational. Source per node: token audit -> src/token_resolution.py;
 # cliche lint -> src/cliche_lint.py; diligence citations -> src/diligence_audit.py;
 # no-mocks policy -> root CLAUDE.md "No Mocks Policy"; coverage floors ->
-# this project's pyproject.toml (fail_under=90) + .github/workflows/ci.yml
-# (--cov-fail-under=60); reproducibility invariant -> reportlab
+# this project's pyproject.toml (fail_under=90); exemplar CI runs from the
+# docxology/template monorepo; reproducibility invariant -> reportlab
 # Canvas(invariant=1) in infrastructure/rendering/slide_deck.py; drift check
 # -> scripts/audit/check_template_drift.py; security scan ->
 # bandit -c bandit.yaml; confidentiality invariant ->

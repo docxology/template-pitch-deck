@@ -30,9 +30,9 @@ both PDF and PPTX. A PDF-only build requires a formats list containing only
 `pdf`. The shared manuscript renderer has its own environment.
 
 Before running the native commands, prepare the
-[standalone SDK and complete-source DATA](../AGENTS.md#standalone-complete-source-data)
-and stage the authored `docs/manuscript/` inputs at the project-root
-`manuscript/` paths read by the native producers.
+[standalone SDK and complete-source DATA](../AGENTS.md#standalone-complete-source-data).
+The native producers read the authored `docs/manuscript/` inputs directly —
+no staging or copying step is required.
 
 ## Run the native tests and build the decks
 
