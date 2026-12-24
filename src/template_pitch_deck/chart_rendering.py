@@ -76,7 +76,9 @@ def _visible_artist_rgb(artist: Any, canvas_rgb: tuple[float, float, float]) -> 
     facecolor = tuple(float(channel) for channel in artist.get_facecolor())
     if len(facecolor) != 4:
         raise ValueError(f"Expected an RGBA artist facecolor, got {facecolor!r}")
-    rgba = (facecolor[0], facecolor[1], facecolor[2], facecolor[3])
+    artist_alpha = artist.get_alpha()
+    effective_alpha = facecolor[3] * (1.0 if artist_alpha is None else float(artist_alpha))
+    rgba = (facecolor[0], facecolor[1], facecolor[2], effective_alpha)
     return _composite_rgba_on_rgb(rgba, canvas_rgb)
 
 

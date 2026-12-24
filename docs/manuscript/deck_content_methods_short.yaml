@@ -14,7 +14,7 @@ slides:
     bullets:
       - "The DSL compiles a declared method plan into deterministic artifacts and a versioned export receipt."
       - "The source and test suite make malformed stages and changed numeric values fail closed."
-    source: "projects/templates/template_methods_paper/src"
+    source: "projects/templates/template_methods_paper/src/README.md"
   - kind: content
     title: "The invitation"
     bullets:

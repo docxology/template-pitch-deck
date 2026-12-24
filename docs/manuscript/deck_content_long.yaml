@@ -113,7 +113,7 @@ slides:
       - "Each exemplar's own domain logic: {{PITCH_SUBJECT_NAME}}'s introspection/metrics, a code-project's optimizer, this deck's own content loader and token/cliche validators."
       - "Kept out of infrastructure/ by convention, enforced by an automated project/infrastructure-boundary drift check."
       - "Thin orchestrator scripts (projects/{name}/scripts/) coordinate the two layers but implement no business logic themselves — a size/complexity gate enforces this directly."
-    source: "projects/templates/template_template/src/template_template"
+    source: "projects/templates/template_template/src/template_template/README.md"
 
   - kind: content
     title: "Testing discipline"

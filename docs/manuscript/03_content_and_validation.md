@@ -2,7 +2,7 @@
 
 ## The flagship pitch
 
-The shipped content pitches [`template_template`](../../template_template/) — this
+The shipped content pitches [`template_template`](https://github.com/docxology/template/tree/main/projects/templates/template_template/) — this
 monorepo's autopoietic meta-project, which introspects the repository's own
 architecture and regenerates its manuscript from live counts — to a
 meta-science and science-integrity audience. Every length follows the same

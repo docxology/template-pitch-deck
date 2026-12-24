@@ -18,11 +18,12 @@ PLATFORM_VERSION = tomllib.loads((PROJECT / "pyproject.toml").read_text())["tool
 PACKAGE = "template_pitch_deck"
 
 
-_raw = yaml.safe_load((PROJECT / "manuscript/deck_content_short.yaml").read_text())
+MANUSCRIPT = PROJECT / "docs" / "manuscript"
+_raw = yaml.safe_load((MANUSCRIPT / "deck_content_short.yaml").read_text())
 DOMAIN_EXPECTATION = {"title": _raw.get("title", ""), "slides": len(_raw["slides"])}
 DOMAIN_PROGRAM = (
     "from template_pitch_deck.content_loader import load_deck_yaml,raw_deck_texts;"
-    "raw=load_deck_yaml(project/'manuscript/deck_content_short.yaml');texts=raw_deck_texts(raw);"
+    "raw=load_deck_yaml(project/'docs/manuscript/deck_content_short.yaml');texts=raw_deck_texts(raw);"
     "assert texts['title']==raw.get('title','') and len(raw['slides'])>0;"
     "print(json.dumps({'provider_origin':str(Path(sdk.__file__).resolve()),'provider_version':sdk.__version__,"
     "'domain':{'title':texts['title'],'slides':len(raw['slides'])}}));"
@@ -33,7 +34,7 @@ ALIASED_MODULE = "template_pitch_deck.content_loader"
 
 def _copy_project(tmp_path: Path) -> Path:
     project = tmp_path / PACKAGE
-    for name in ("src", "scripts", "manuscript"):
+    for name in ("src", "scripts", "docs/manuscript"):
         shutil.copytree(PROJECT / name, project / name, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy2(PROJECT / "pyproject.toml", project / "pyproject.toml")
     return project

@@ -15,10 +15,31 @@ def test_slide_text_blob_concatenates_prose_fields():
         "stat_label": "label",
         "quote_text": "quote",
         "quote_attribution": "attr",
+        "notes": "speaker note",
     }
     blob = slide_text_blob(slide)
-    for piece in ("T", "a", "b", "42", "label", "quote", "attr"):
+    for piece in ("T", "a", "b", "42", "label", "quote", "attr", "speaker note"):
         assert piece in blob
+
+
+def test_uncited_fact_slides_flags_a_fact_token_only_in_notes(tmp_path):
+    raw = {
+        "slides": [
+            {"kind": "content", "title": "Notes claim", "notes": "{{EXEMPLAR_COUNT}} exemplars"},
+        ]
+    }
+    gaps = uncited_fact_slides(raw, tmp_path)
+    assert len(gaps) == 1
+    assert gaps[0]["title"] == "Notes claim"
+
+
+def test_notes_without_fact_tokens_remain_passing(tmp_path):
+    raw = {
+        "slides": [
+            {"kind": "content", "title": "Plain", "notes": "Speak slowly and pause here."},
+        ]
+    }
+    assert uncited_fact_slides(raw, tmp_path) == []
 
 
 def test_slide_cites_a_fact_true_when_pitch_subject_token_present():
@@ -107,3 +128,23 @@ def test_absolute_url_citation_always_passes_existence_check(tmp_path):
         ]
     }
     assert uncited_fact_slides(raw, tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    (
+        "docs",
+        "/etc/passwd",
+        "../../../../../../etc/passwd",
+    ),
+)
+def test_citation_must_be_a_real_file_inside_the_repository(tmp_path, source):
+    (tmp_path / "docs").mkdir()
+    raw = {
+        "slides": [
+            {"title": "Escaping citation", "bullets": ["{{EXEMPLAR_COUNT}}"], "source": source},
+        ]
+    }
+    gaps = uncited_fact_slides(raw, tmp_path)
+    assert len(gaps) == 1
+    assert gaps[0]["title"] == "Escaping citation"

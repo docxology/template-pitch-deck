@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from template_pitch_deck.paths import data_repo_root, locate_repo_root, project_root
+from template_pitch_deck.paths import data_repo_root, locate_repo_root, manuscript_source_dir, project_root
 
 
 def test_locate_repo_root_finds_real_repo_from_this_project():
@@ -57,7 +57,17 @@ def test_project_root_returns_template_pitch_deck_directory():
     root = project_root()
     assert root.name in ("template_pitch_deck", "template-pitch-deck")
     assert (root / "src").is_dir()
-    assert (root / "manuscript").is_dir()
+    assert manuscript_source_dir(root).is_dir()
+
+
+def test_manuscript_source_dir_prefers_docs_manuscript_and_falls_back(tmp_path: Path):
+    (tmp_path / "docs" / "manuscript").mkdir(parents=True)
+    (tmp_path / "manuscript").mkdir()
+    assert manuscript_source_dir(tmp_path) == tmp_path / "docs" / "manuscript"
+
+    legacy = tmp_path / "legacy"
+    (legacy / "manuscript").mkdir(parents=True)
+    assert manuscript_source_dir(legacy) == legacy / "manuscript"
 
 
 def test_render_script_help_is_read_only():

@@ -20,3 +20,6 @@ No-mocks test suite for `src/`, 90%+ coverage required.
 `conftest.py` puts this project's `src/` and the monorepo root on
 `sys.path` regardless of which `pyproject.toml` pytest resolves as its
 rootdir/configfile for a given invocation.
+
+CI for this exemplar lives in the [docxology/template](https://github.com/docxology/template)
+monorepo; the standalone repository ships no `.github/workflows` file.

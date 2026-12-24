@@ -11,7 +11,7 @@ from template_pitch_deck.content_loader import build_deck_content, load_deck_yam
 from template_pitch_deck.deck_tokens import build_deck_tokens
 from infrastructure.project.public_scope import PUBLIC_PROJECT_NAMES
 from infrastructure.rendering.slide_deck import SlideBudget
-from template_pitch_deck.paths import data_repo_root, project_root
+from template_pitch_deck.paths import data_repo_root, manuscript_source_dir, project_root
 
 _ROSTER_TITLE = "The full roster, not one cherry-picked example"
 _CONTRACT_TITLE = "One contract across all public exemplars"
@@ -175,7 +175,7 @@ def test_flagship_roster_split_preserves_all_claims_names_sources_and_budget(
     budget: SlideBudget,
 ):
     pitch_root = project_root()
-    raw = load_deck_yaml(pitch_root / "manuscript" / content_filename)
+    raw = load_deck_yaml(manuscript_source_dir(pitch_root) / content_filename)
     raw_slides = raw["slides"]
     by_title = {slide["title"]: slide for slide in raw_slides}
     roster_slide = by_title[_ROSTER_TITLE]

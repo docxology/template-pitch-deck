@@ -1,7 +1,7 @@
 # Template Pitch Deck Configuration
 # This is the "about this template" manuscript config — the deck content itself
-# (short/medium/long, PDF+PPTX) lives in manuscript/deck_content_*.yaml and
-# live tokens from src/deck_tokens.py, and is NOT rendered through this LaTeX/pandoc
+# (short/medium/long, PDF+PPTX) lives in docs/manuscript/deck_content_*.yaml and
+# live tokens from src/template_pitch_deck/deck_tokens.py, and is NOT rendered through this LaTeX/pandoc
 # manuscript path. This config exists to satisfy the standard exemplar
 # registration contract (infrastructure/project/drift/checks_exemplar.py) and
 # to document the project the way every other public template does.
