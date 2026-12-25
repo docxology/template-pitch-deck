@@ -13,9 +13,9 @@ No-mocks test suite for `src/`, 90%+ coverage required.
 | `test_diligence_audit.py` | Fact-token → citation coverage |
 | `test_render_orchestration.py` | Real end-to-end render (writes real PDF/PPTX) |
 | `test_chart_rendering.py` | three real matplotlib charts write distinct image bytes; real donut wedge/text artists select black/white at ≥4.5:1 and fail closed for an unreadable theme |
-| `test_coverage_chart_data.py` | `src/coverage_chart_data.py` parses real per-exemplar coverage rows from `docs/_generated/COUNTS.md`, sorted and validated |
-| `test_infra_facts.py` | `src/infra_facts.py`'s live `infrastructure/` subpackage/file introspection and token reconciliation against a real git checkout |
-| `test_standalone_slides.py` | `src/standalone_slides.py`'s per-slide standalone Markdown pages, QR-URL attachment, and path-traversal rejection |
+| `test_coverage_chart_data.py` | `src/template_pitch_deck/coverage_chart_data.py` parses real per-exemplar coverage rows from `docs/_generated/COUNTS.md`, sorted and validated |
+| `test_infra_facts.py` | `src/template_pitch_deck/infra_facts.py`'s live `infrastructure/` subpackage/file introspection and token reconciliation against a real git checkout |
+| `test_standalone_slides.py` | `src/template_pitch_deck/standalone_slides.py`'s per-slide standalone Markdown pages, QR-URL attachment, and path-traversal rejection |
 
 `conftest.py` loads the actual own bootstrap before exposing test helpers.
 

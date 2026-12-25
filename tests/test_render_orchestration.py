@@ -1,4 +1,4 @@
-"""No-mocks tests for src/render_orchestration.py — real render, real repo."""
+"""No-mocks tests for src/template_pitch_deck/render_orchestration.py — real render, real repo."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from template_pitch_deck.render_orchestration import (
     DeckAuditFailure,
     DiligenceAuditFailure,
     _configured_formats,
+    _configured_published_root,
     load_deck_config,
     _preflight_all_lengths,
     _select_pptx_renderer,
@@ -140,6 +141,64 @@ def test_configured_deck_lengths_reads_real_config():
 def test_configured_deck_lengths_rejects_invalid_declarations(lengths):
     with pytest.raises(RenderingError):
         configured_deck_lengths({"lengths": lengths})
+
+
+def _write_minimal_deck_project(project: Path, deck_config: dict, lengths: tuple[str, ...] = ("short",)) -> None:
+    manuscript = project / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
+    config = {"project_config": {"deck": deck_config}}
+    (manuscript / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
+    for length in lengths:
+        content = {
+            "title": "Deck",
+            "slides": [{"kind": "content", "title": "Plain", "bullets": ["No live fact"]}],
+        }
+        (manuscript / f"deck_content_{length}.yaml").write_text(yaml.safe_dump(content), encoding="utf-8")
+
+
+def test_render_all_decks_honours_configured_length_subset(tmp_path: Path, repo_root):
+    deck_config = {
+        "pitch_subject": "template_template",
+        "lengths": ["short"],
+        "formats": ["pdf"],
+        "source_base_url": "",
+        "published_root": "output",
+    }
+    _write_minimal_deck_project(tmp_path, deck_config)
+
+    written = render_all_decks(tmp_path, repo_root, logging.getLogger("test"))
+
+    assert [path.name for path in written] == ["template_template_pitch_short.pdf"]
+    assert (tmp_path / "output" / "pdf" / "template_template_pitch_short.pdf").is_file()
+    assert not (tmp_path / "output" / "pdf" / "template_template_pitch_medium.pdf").exists()
+    assert not (tmp_path / "output" / "pdf" / "template_template_pitch_long.pdf").exists()
+    standalone = tmp_path / "output" / "slides_standalone"
+    assert (standalone / "template_template_short" / "slide_01.md").is_file()
+    assert not (standalone / "template_template_medium").exists()
+
+
+def test_render_all_decks_rejects_invalid_lengths_before_output(tmp_path: Path, repo_root):
+    deck_config = {
+        "pitch_subject": "template_template",
+        "lengths": ["extra"],
+        "formats": ["pdf"],
+        "source_base_url": "",
+    }
+    _write_minimal_deck_project(tmp_path, deck_config, lengths=())
+
+    with pytest.raises(RenderingError, match="deck.lengths"):
+        render_all_decks(tmp_path, repo_root, logging.getLogger("test"))
+
+    assert not (tmp_path / "output").exists()
+
+
+def test_configured_published_root_defaults_and_rejects_invalid_values():
+    assert _configured_published_root({}) is None
+    assert _configured_published_root({"published_root": "output"}) == "output"
+    with pytest.raises(RenderingError):
+        _configured_published_root({"published_root": 7})
+    with pytest.raises(RenderingError):
+        _configured_published_root({"published_root": "../outside"})
 
 
 def test_second_subject_decks_pass_audit_with_their_own_tokens(repo_root):

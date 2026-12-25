@@ -15,7 +15,11 @@ from template_pitch_deck.deck_audit import audit_deck
 from template_pitch_deck.deck_tokens import build_deck_tokens
 from template_pitch_deck.diligence_audit import uncited_fact_slides
 from template_pitch_deck.paths import manuscript_source_dir
-from template_pitch_deck.standalone_slides import attach_qr_urls, write_standalone_slides
+from template_pitch_deck.standalone_slides import (
+    attach_qr_urls,
+    normalize_published_root,
+    write_standalone_slides,
+)
 
 from infrastructure.core.exceptions import RenderingError
 from infrastructure.rendering.slide_deck import (
@@ -92,6 +96,19 @@ def _configured_formats(deck_config: dict) -> tuple[str, ...]:
     return formats
 
 
+def _configured_published_root(deck_config: dict) -> str | None:
+    """Return the validated published slide-page prefix, or the default when omitted."""
+    raw = deck_config.get("published_root")
+    if raw is None:
+        return None
+    if not isinstance(raw, str) or not raw:
+        raise RenderingError("deck.published_root must be a non-empty relative path")
+    try:
+        return normalize_published_root(raw)
+    except ValueError as exc:
+        raise RenderingError(f"Invalid deck.published_root: {raw!r}") from exc
+
+
 def _select_pptx_renderer(formats: tuple[str, ...], candidate):
     """Fail closed when configuration requires PPTX but its renderer is absent."""
     if "pptx" not in formats:
@@ -119,6 +136,7 @@ def render_one_length(
     render_pptx_fn,
     logger: logging.Logger,
     content_prefix: str = "deck_content",
+    published_root: str | None = None,
 ) -> list[Path]:
     """Audit, resolve, budget-filter, and render one deck length. Returns written paths.
 
@@ -161,7 +179,11 @@ def render_one_length(
     )
     logger.info("[%s] wrote %d standalone slide page(s)", length, len(standalone_paths))
     deck_with_qr = attach_qr_urls(
-        budgeted_deck, length=length, pitch_subject=pitch_subject, source_base_url=source_base_url
+        budgeted_deck,
+        length=length,
+        pitch_subject=pitch_subject,
+        source_base_url=source_base_url,
+        published_root=published_root,
     )
 
     written: list[Path] = []
@@ -227,9 +249,10 @@ def _preflight_all_lengths(
     tokens: dict[str, str],
     content_prefix: str,
     figures_dir: Path | None = None,
+    lengths: tuple[str, ...] = DECK_LENGTHS,
 ) -> None:
-    """Audit and layout-check every length before generated output is touched."""
-    for length in DECK_LENGTHS:
+    """Audit and layout-check every configured length before generated output is touched."""
+    for length in lengths:
         raw = load_deck_yaml(manuscript_dir / f"{content_prefix}_{length}.yaml")
         result = audit_deck(length, raw, tokens)
         if not result.ok:
@@ -250,15 +273,17 @@ def render_all_decks(
     logger: logging.Logger,
     pitch_subject: str | None = None,
 ) -> list[Path]:
-    """Render all three lengths. Raises `DeckAuditFailure`/`RenderingError` on any failure."""
+    """Render all configured deck lengths. Raises `DeckAuditFailure`/`RenderingError` on any failure."""
     manuscript_dir = manuscript_source_dir(project_root)
     figures_dir = project_root / "output" / "figures"
     pdf_dir = project_root / "output" / "pdf"
     pptx_dir = project_root / "output" / "pptx"
     deck_config = load_deck_config(project_root)
+    lengths = configured_deck_lengths(deck_config)
     theme = _resolve_theme(deck_config)
     source_base_url = deck_config.get("source_base_url", "")
     selected_subject = pitch_subject or str(deck_config.get("pitch_subject", "template_template"))
+    published_root = _configured_published_root(deck_config)
     tokens = build_deck_tokens(repo_root, pitch_subject=selected_subject)
     content_prefix = _subject_content_prefix(deck_config, selected_subject)
     _preflight_all_lengths(
@@ -267,6 +292,7 @@ def render_all_decks(
         tokens=tokens,
         content_prefix=content_prefix,
         figures_dir=figures_dir,
+        lengths=lengths,
     )
 
     formats = _configured_formats(deck_config)
@@ -275,7 +301,7 @@ def render_all_decks(
     pptx_dir.mkdir(parents=True, exist_ok=True)
 
     written: list[Path] = []
-    for length in DECK_LENGTHS:
+    for length in lengths:
         written.extend(
             render_one_length(
                 length,
@@ -291,10 +317,11 @@ def render_all_decks(
                 render_pptx_fn=render_pptx_fn,
                 logger=logger,
                 content_prefix=content_prefix,
+                published_root=published_root,
             )
         )
 
-    expected = len(DECK_LENGTHS) * len(formats)
+    expected = len(lengths) * len(formats)
     if len(written) != expected:
         raise RenderingError(f"Expected {expected} artifacts, wrote {len(written)}")
 
@@ -306,6 +333,7 @@ __all__ = [
     "DeckAuditFailure",
     "DiligenceAuditFailure",
     "_configured_formats",
+    "_configured_published_root",
     "_preflight_all_lengths",
     "_select_pptx_renderer",
     "_subject_content_prefix",

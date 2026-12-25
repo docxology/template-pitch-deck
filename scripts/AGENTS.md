@@ -9,7 +9,7 @@
   standalone and under the orchestrator.
 - Exit non-zero on real failure; never mask an error with `|| true`.
 - `20_render_decks.py` must never claim success without the real six-artifact
-  count matching (`src/render_orchestration.py::render_all_decks` raises if
+  count matching (`src/template_pitch_deck/render_orchestration.py::render_all_decks` raises if
   it doesn't).
 
 

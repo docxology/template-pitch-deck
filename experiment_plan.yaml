@@ -17,7 +17,7 @@ metrics:
       direction: minimize
     - name: uncited_fact_slide_count
       direction: minimize
-protocol: "Load each manuscript/deck_content_*.yaml, resolve tokens via src/deck_tokens.py::build_deck_tokens, audit (token resolution + cliche lint + diligence citation), then render through both PDF and PPTX renderers; assert zero unresolved tokens, zero cliche hits, zero uncited fact slides, and equal PDF page count / PPTX slide count."
+protocol: "Load each manuscript/deck_content_*.yaml, resolve tokens via src/template_pitch_deck/deck_tokens.py::build_deck_tokens, audit (token resolution + cliche lint + diligence citation), then render through both PDF and PPTX renderers; assert zero unresolved tokens, zero cliche hits, zero uncited fact slides, and equal PDF page count / PPTX slide count."
 expected_figures:
   - fig:two_layer_architecture
 baselines:

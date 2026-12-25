@@ -1,8 +1,8 @@
 # Template Pitch Deck Configuration Template
 # Copy this file to config.yaml and customize for your own pitch-deck project.
 # This is the "about this template" manuscript config — the deck content itself
-# (short/medium/long, PDF+PPTX) lives in manuscript/deck_content_*.yaml and
-# the live token builder (src/deck_tokens.py).
+# (short/medium/long, PDF+PPTX) lives in docs/manuscript/deck_content_*.yaml and
+# the live token builder (src/template_pitch_deck/deck_tokens.py).
 
 # Consumed by: `infrastructure/rendering/pdf_renderer.py`
 paper:
@@ -59,6 +59,9 @@ project_config:
     formats: ["pdf", "pptx"]
     # Deep-link base for every slide's `source` diligence citation.
     source_base_url: "https://github.com/your-org/your-repo/blob/main/"
+    # Repo-root-relative prefix for published per-slide QR targets. Omit this
+    # for the bundled monorepo layout, or set "output" for a standalone repo.
+    published_root: "output"
     # Black + white base plus 3 configurable highlight colors — set all three
     # the same for a monochrome accent, or distinct hex values for a
     # multi-accent palette.

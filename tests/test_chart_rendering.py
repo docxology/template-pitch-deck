@@ -1,4 +1,4 @@
-"""No-mocks tests for src/chart_rendering.py — real matplotlib output."""
+"""No-mocks tests for src/template_pitch_deck/chart_rendering.py — real matplotlib output."""
 
 from __future__ import annotations
 

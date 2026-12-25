@@ -1,4 +1,4 @@
-"""No-mocks tests for src/standalone_slides.py."""
+"""No-mocks tests for src/template_pitch_deck/standalone_slides.py."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from infrastructure.rendering.slide_deck import DeckContent, Slide
 
 from template_pitch_deck.standalone_slides import (
     attach_qr_urls,
+    normalize_published_root,
     standalone_slide_markdown,
     standalone_slide_relpath,
     write_standalone_slides,
@@ -19,6 +20,21 @@ from template_pitch_deck.standalone_slides import (
 def test_standalone_slide_relpath_is_deterministic_and_zero_padded():
     path = standalone_slide_relpath("template_template", "short", 3)
     assert path == "projects/templates/template_pitch_deck/output/slides_standalone/template_template_short/slide_03.md"
+
+
+def test_standalone_slide_relpath_uses_configured_published_root():
+    path = standalone_slide_relpath("template_template", "short", 3, published_root="output")
+    assert path == "output/slides_standalone/template_template_short/slide_03.md"
+
+
+@pytest.mark.parametrize("published_root", ("../outside", "/absolute/output", "output/../../outside", ""))
+def test_standalone_slide_relpath_rejects_unsafe_published_root(published_root):
+    with pytest.raises(ValueError):
+        standalone_slide_relpath("template_template", "short", 1, published_root=published_root)
+
+
+def test_normalize_published_root_defaults_to_bundled_monorepo_prefix():
+    assert normalize_published_root(None) == "projects/templates/template_pitch_deck/output"
 
 
 def test_standalone_slide_relpath_differs_by_length_and_index():
@@ -102,6 +118,21 @@ def test_attach_qr_urls_sets_deterministic_url_per_slide():
     )
     assert updated.slides[1].qr_url.endswith("slide_02.md")
     assert updated.slides[0].qr_url != updated.slides[1].qr_url
+
+
+def test_attach_qr_urls_uses_configured_standalone_published_root():
+    deck = DeckContent(title="Deck", slides=(Slide(title="One"),))
+    updated = attach_qr_urls(
+        deck,
+        length="short",
+        pitch_subject="template_template",
+        source_base_url="https://github.com/acme/my-deck/blob/main/",
+        published_root="output",
+    )
+    assert updated.slides[0].qr_url == (
+        "https://github.com/acme/my-deck/blob/main/"
+        "output/slides_standalone/template_template_short/slide_01.md"
+    )
 
 
 def test_attach_qr_urls_is_pure_original_deck_unmodified():

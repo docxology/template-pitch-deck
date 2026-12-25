@@ -7,8 +7,8 @@ by Stage 02 (`discover_analysis_scripts`):
 |--------|------|
 | `10_audit_deck_content.py` | Token resolution + cliché lint audit (fails closed) |
 | `15_generate_diagrams.py` | Render the three required Mermaid PNGs. A diagram failure makes the script exit 1. |
-| `16_generate_charts.py` | Render matplotlib charts (coverage bar, coverage scatter, infra subpackage donut) via `src/chart_rendering.py` |
-| `20_render_decks.py` | The six-artifact render (delegates to `src/render_orchestration.py`) |
+| `16_generate_charts.py` | Render matplotlib charts (coverage bar, coverage scatter, infra subpackage donut) via `src/template_pitch_deck/chart_rendering.py` |
+| `20_render_decks.py` | The six-artifact render (delegates to `src/template_pitch_deck/render_orchestration.py`) |
 | `30_audit_diligence.py` | Fact-citation coverage audit |
 
 `_bootstrap.py` is shared (not itself an analysis script — excluded from

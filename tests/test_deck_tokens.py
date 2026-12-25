@@ -1,4 +1,4 @@
-"""No-mocks tests for src/deck_tokens.py — reads real repo state."""
+"""No-mocks tests for src/template_pitch_deck/deck_tokens.py — reads real repo state."""
 
 from __future__ import annotations
 

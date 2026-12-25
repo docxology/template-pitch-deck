@@ -30,6 +30,11 @@ from template_pitch_deck.paths import manuscript_source_dir
 
 STANDALONE_SUBDIR = "slides_standalone"
 
+#: Repo-root-relative prefix of the published slide pages for a monorepo
+#: bundle. A standalone checkout (or a fork) sets ``deck.published_root`` to
+#: its own published location (for example ``"output"``).
+DEFAULT_PUBLISHED_ROOT = "projects/templates/template_pitch_deck/output"
+
 #: `pitch_subject`/`length` are always a single path segment. Enforced before
 #: any path construction — `Path.relative_to()` alone does not reject ".."
 #: segments (it is a purely lexical prefix check), so a future caller passing
@@ -45,14 +50,30 @@ def _validate_path_segment(value: str, *, what: str) -> str:
     return value
 
 
-def standalone_slide_relpath(pitch_subject: str, length: str, index: int) -> str:
+def normalize_published_root(published_root: str | None) -> str:
+    """Return a safe repo-root-relative prefix for published slide pages."""
+    raw = DEFAULT_PUBLISHED_ROOT if published_root is None else published_root
+    if raw.startswith("/") or "\\" in raw:
+        raise ValueError(f"Not a valid published_root (must be a relative path): {raw!r}")
+    stripped = raw.rstrip("/")
+    segments = stripped.split("/") if stripped else []
+    if not segments or any(not _SAFE_PATH_SEGMENT_RE.match(segment) for segment in segments):
+        raise ValueError(f"Not a valid published_root (must be a relative path): {raw!r}")
+    return "/".join(segments)
+
+
+def standalone_slide_relpath(
+    pitch_subject: str,
+    length: str,
+    index: int,
+    *,
+    published_root: str | None = None,
+) -> str:
     """Repo-relative path (posix-style) to one slide's standalone Markdown file."""
     _validate_path_segment(pitch_subject, what="pitch_subject")
     _validate_path_segment(length, what="length")
-    return (
-        f"projects/templates/template_pitch_deck/output/{STANDALONE_SUBDIR}/"
-        f"{pitch_subject}_{length}/slide_{index:02d}.md"
-    )
+    root = normalize_published_root(published_root)
+    return f"{root}/{STANDALONE_SUBDIR}/{pitch_subject}_{length}/slide_{index:02d}.md"
 
 
 def _slide_body_markdown(slide: Slide) -> str:
@@ -92,7 +113,7 @@ def standalone_slide_markdown(
 ) -> str:
     """Render one slide's standalone Markdown page."""
     _validate_path_segment(content_prefix, what="content_prefix")
-    content_source = content_source or f"../../../manuscript/{content_prefix}_{length}.yaml"
+    content_source = content_source or f"../../../docs/manuscript/{content_prefix}_{length}.yaml"
     content_label = content_label or content_source
     lines: list[str] = []
     title = slide.title or f"({slide.kind} slide)"
@@ -190,6 +211,7 @@ def attach_qr_urls(
     length: str,
     pitch_subject: str,
     source_base_url: str,
+    published_root: str | None = None,
 ) -> DeckContent:
     """Return a new `DeckContent` with every slide's `qr_url` set to its own
     standalone page's deterministic GitHub URL.
@@ -202,7 +224,7 @@ def attach_qr_urls(
 
     new_slides = []
     for index, slide in enumerate(deck.slides, start=1):
-        relpath = standalone_slide_relpath(pitch_subject, length, index)
+        relpath = standalone_slide_relpath(pitch_subject, length, index, published_root=published_root)
         qr_url = source_base_url.rstrip("/") + "/" + relpath
         new_slides.append(dataclasses.replace(slide, qr_url=qr_url))
 
@@ -215,7 +237,9 @@ def attach_qr_urls(
 
 
 __all__ = [
+    "DEFAULT_PUBLISHED_ROOT",
     "STANDALONE_SUBDIR",
+    "normalize_published_root",
     "standalone_slide_relpath",
     "standalone_slide_markdown",
     "write_standalone_slides",

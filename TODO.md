@@ -113,7 +113,7 @@ and admitted complete-source DATA described in [`AGENTS.md`](AGENTS.md#standalon
 
 - [ ] `WR-01` · P2 · Minor · Reject non-file or repository-escaping `source` citations.
   - Outcome: a directory citation or an escaping path, including a symlink escape, is not valid fact evidence; a real contained file still passes.
-  - Evidence: the original `src/diligence_audit.py:58` `.exists()` check is now `_citation_exists_on_disk` in `src/template_pitch_deck/diligence_audit.py`; directory existence alone does not establish a confined regular file.
+  - Evidence: the original `src/template_pitch_deck/diligence_audit.py:58` `.exists()` check is now `_citation_exists_on_disk` in `src/template_pitch_deck/diligence_audit.py`; directory existence alone does not establish a confined regular file.
   - Acceptance / negative controls:
     ```bash
     python -I - <<'PY'
@@ -138,7 +138,7 @@ and admitted complete-source DATA described in [`AGENTS.md`](AGENTS.md#standalon
 
 - [ ] `WR-02` · P2 · Minor · Include speaker `notes` in fact-token citation scanning.
   - Outcome: fact tokens appearing only in notes require a `source` on non-title slides. `src/template_pitch_deck/content_loader.py` already resolves and cliché-lints notes; `diligence_audit.slide_text_blob` must scan the same factual surface.
-  - Evidence: original `src/diligence_audit.py:22` omitted notes from `find_tokens`; the corresponding current `slide_text_blob` still assembles title, bullets, stat, and quote fields.
+  - Evidence: original `src/template_pitch_deck/diligence_audit.py:22` omitted notes from `find_tokens`; the corresponding current `slide_text_blob` still assembles title, bullets, stat, and quote fields.
   - Acceptance / negative control:
     ```bash
     python -I - <<'PY'

@@ -1,4 +1,4 @@
-"""No-mocks tests for src/paths.py."""
+"""No-mocks tests for src/template_pitch_deck/paths.py."""
 
 from __future__ import annotations
 

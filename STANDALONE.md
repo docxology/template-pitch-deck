@@ -53,8 +53,8 @@ rsync -a \
 ## Required Post-Fork Edits
 
 - Update `docs/manuscript/config.yaml` (`deck.pitch_subject`, `deck.theme`, `deck.source_base_url`), `CITATION.cff`-equivalent metadata, and author/publication fields.
-- Replace `docs/manuscript/deck_content_{short,medium,long}.yaml` with your own pitch narrative; update `src/deck_tokens.py::build_deck_tokens` to source facts from whatever project/organization you are pitching (it does not have to be another exemplar in this monorepo).
-- Every slide referencing a live-sourced fact token needs a `source` citation — `src/diligence_audit.py` enforces this; extend `FACT_TOKEN_PREFIXES` if your fork's token naming differs.
+- Replace `docs/manuscript/deck_content_{short,medium,long}.yaml` with your own pitch narrative; update `src/template_pitch_deck/deck_tokens.py::build_deck_tokens` to source facts from whatever project/organization you are pitching (it does not have to be another exemplar in this monorepo).
+- Every slide referencing a live-sourced fact token needs a `source` citation — `src/template_pitch_deck/diligence_audit.py` enforces this; extend `FACT_TOKEN_PREFIXES` if your fork's token naming differs.
 - `infrastructure/rendering/{slide_deck,pptx_deck}.py` are shared, generic infrastructure — do not fork those; only the project-local `docs/manuscript/` and `src/` content should change.
 
 Prepare the actual SDK, admitted complete Root DATA and real renderers using

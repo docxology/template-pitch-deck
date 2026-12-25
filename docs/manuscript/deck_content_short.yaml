@@ -1,9 +1,9 @@
 # Short pitch (11 slides — SlideBudget.SHORT) — template_template, for a meta-science /
 # science-integrity audience. Every {{TOKEN}} here must resolve via
-# src/deck_tokens.py::build_deck_tokens — see src/token_resolution.py for the
+# src/template_pitch_deck/deck_tokens.py::build_deck_tokens — see src/template_pitch_deck/token_resolution.py for the
 # substitution rule. Slides whose text references a live-sourced fact token
 # (PITCH_SUBJECT_*/EXEMPLAR_*) carry a `source` citation — see
-# src/diligence_audit.py for the coverage check this enables.
+# src/template_pitch_deck/diligence_audit.py for the coverage check this enables.
 
 title: "{{PITCH_SUBJECT_TITLE}}"
 subtitle: "Research infrastructure that documents itself — a case study for meta-science and science-integrity teams"
