@@ -21,7 +21,8 @@ from infrastructure.publishing.release.release_receipts import (  # noqa: E402
     RehearsalShardReceipt,
 )
 
-# Non-secret marker replaced with a receipt path before command execution.
+# Non-secret placeholder (not a credential): replaced with a real receipt path
+# before command execution, so it is never used as a password or token.
 REHEARSAL_RECEIPT_TOKEN = "__REHEARSAL_RECEIPT__"  # nosec B105
 _REPRESENTATIVE_OUTPUT_PREFIX = "projects/templates/template_code_project/output/"
 
