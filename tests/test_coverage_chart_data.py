@@ -1,4 +1,4 @@
-"""No-mocks tests for src/coverage_chart_data.py — real COUNTS.md content."""
+"""No-mocks tests for src/template_pitch_deck/coverage_chart_data.py — real COUNTS.md content."""
 
 from __future__ import annotations
 

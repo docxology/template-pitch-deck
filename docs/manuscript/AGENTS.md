@@ -6,10 +6,10 @@
   `99_references.md`). Do not conflate them — the deck artifacts are not
   this manuscript's own combined PDF.
 - Every `{{TOKEN}}` referenced in `deck_content_*.yaml` must resolve via
-  `src/deck_tokens.py::build_deck_tokens` — never hand-add a fact without a
+  `src/template_pitch_deck/deck_tokens.py::build_deck_tokens` — never hand-add a fact without a
   live-read source.
 - Any slide bullet/title/stat/quote referencing a `PITCH_SUBJECT_*`/`EXEMPLAR_*`
-  token needs a `source` citation on that slide (see `src/diligence_audit.py`).
+  token needs a `source` citation on that slide (see `src/template_pitch_deck/diligence_audit.py`).
 - `config.yaml`'s `publication:` block carries this deck's real, recorded
   identifiers (concept DOI `10.5281/zenodo.21281509`, version DOI
   `10.5281/zenodo.21281510`, standalone repo `docxology/template-pitch-deck`).

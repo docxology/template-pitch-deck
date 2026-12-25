@@ -1,4 +1,4 @@
-"""No-mocks tests for src/deck_audit.py."""
+"""No-mocks tests for src/template_pitch_deck/deck_audit.py."""
 
 from __future__ import annotations
 

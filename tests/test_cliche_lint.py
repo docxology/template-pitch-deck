@@ -1,4 +1,4 @@
-"""No-mocks tests for src/cliche_lint.py."""
+"""No-mocks tests for src/template_pitch_deck/cliche_lint.py."""
 
 from __future__ import annotations
 

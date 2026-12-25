@@ -6,7 +6,7 @@ covers three different data-driven chart families, deliberately varied so
 the deck doesn't repeat one visual language for every figure: a coverage bar
 chart, a test-count-vs-coverage scatter, and an infrastructure/ subpackage
 donut. All three fetch real data (`coverage_chart_data`, `infra_facts`) and
-delegate the actual plotting to `src/chart_rendering.py` — this script only
+delegate the actual plotting to `src/template_pitch_deck/chart_rendering.py` — this script only
 coordinates fetch → render → save, per the thin-orchestrator rule.
 """
 

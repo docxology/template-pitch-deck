@@ -19,9 +19,9 @@ citation_policy: required_for_fact_bearing_slides
 source_policy: >-
   Every numeric or factual claim in the shipped deck content
   (manuscript/deck_content_*.yaml) must be sourced from a live read of the
-  repository via src/deck_tokens.py::build_deck_tokens — never a hand-typed
+  repository via src/template_pitch_deck/deck_tokens.py::build_deck_tokens — never a hand-typed
   literal. Any slide referencing a PITCH_SUBJECT_*/EXEMPLAR_* fact token must
-  carry a `source` citation (src/diligence_audit.py enforces this).
+  carry a `source` citation (src/template_pitch_deck/diligence_audit.py enforces this).
 review_gates:
   - token_resolution_audit
   - cliche_lint_audit
@@ -51,7 +51,7 @@ llm_prompt_guidance: >-
   Treat manuscript/deck_content_*.yaml as the single source of truth for
   narrative and manuscript/config.yaml's deck: block for theme/subject/format
   toggles. Never hard-code a fact directly into content YAML — add a new
-  token to src/deck_tokens.py sourced from a live repo read instead. Verify
+  token to src/template_pitch_deck/deck_tokens.py sourced from a live repo read instead. Verify
   every rendering change by regenerating and reading back both the PDF (text
   extraction + a page raster, per this repo's Rule 1 verification doctrine)
   and the PPTX.

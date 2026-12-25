@@ -9,7 +9,7 @@ contracts are [`../AGENTS.md`](../AGENTS.md) (exemplar), [`../src/AGENTS.md`](..
 
 - `src/` — content-domain logic only; no layout/drawing code. Modules that
   import `infrastructure.*` must be declared in
-  `manuscript/layer_contract.yaml`'s `allow_infrastructure_imports`.
+  `docs/manuscript/layer_contract.yaml`'s `allow_infrastructure_imports`.
 - `scripts/` — thin orchestrators; numeric prefixes are order-sensitive
   (audit → diagrams → render → diligence audit). They exit non-zero on real
   failure; never mask an error with `|| true`.
@@ -18,13 +18,13 @@ contracts are [`../AGENTS.md`](../AGENTS.md) (exemplar), [`../src/AGENTS.md`](..
 
 ## Validation gates (from repo AGENTS.md)
 
-1. Unresolved-token detection — `src/token_resolution.py` raises loudly on any
+1. Unresolved-token detection — `src/template_pitch_deck/token_resolution.py` raises loudly on any
    `{{TOKEN}}` with no resolved value; never silently ship a literal.
-2. Cliché denylist — `src/cliche_lint.py`, word-boundary regex, case-insensitive.
+2. Cliché denylist — `src/template_pitch_deck/cliche_lint.py`, word-boundary regex, case-insensitive.
 3. Diligence/citation coverage — every slide referencing a
    `PITCH_SUBJECT_*`/`EXEMPLAR_*` fact token needs a `source` citation; a
    `DiligenceAuditFailure` blocks that deck length's PDF/PPTX write.
-4. Never hand-type a fact into `src/deck_tokens.py`; every value comes from a
+4. Never hand-type a fact into `src/template_pitch_deck/deck_tokens.py`; every value comes from a
    live repository read, raising rather than fabricating when unavailable.
 
 ## Conventions observed in this repo

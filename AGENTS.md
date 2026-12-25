@@ -72,7 +72,7 @@ Executable content tests bind both authored decks to their declared budgets.
 The subpackage donut independently chooses black or white percentage text
 from each real wedge artist's alpha-composited color and fails below 4.5:1.
 
-### Per-slide QR deep-links (`src/standalone_slides.py`)
+### Per-slide QR deep-links (`src/template_pitch_deck/standalone_slides.py`)
 
 Every slide gets a scannable, click-through QR code (bottom-right, both
 renderers) pointing at that exact slide's own standalone Markdown page under
@@ -93,7 +93,7 @@ A Hermes/agentskills.io-compatible skill for this exemplar lives at
 
 ## Key Subsystems
 
-### Content (`src/content_loader.py`)
+### Content (`src/template_pitch_deck/content_loader.py`)
 
 | Function | Description |
 |----------|-------------|
@@ -101,7 +101,7 @@ A Hermes/agentskills.io-compatible skill for this exemplar lives at
 | `raw_deck_texts` | Flatten every prose field for token/cliche auditing |
 | `build_deck_content` | Resolve tokens across all fields, return a `DeckContent` |
 
-### Facts (`src/deck_tokens.py`)
+### Facts (`src/template_pitch_deck/deck_tokens.py`)
 
 The loader requires only `project_config.deck`; root `deck`, mixed shapes,
 and missing or malformed namespaces fail before rendering.
@@ -114,7 +114,7 @@ Raises `ValueError`/`FileNotFoundError` rather than fabricating a value when
 a fact isn't yet available (e.g. before this project's own COUNTS.md row
 exists).
 
-### Validation (`src/token_resolution.py`, `src/cliche_lint.py`, `src/diligence_audit.py`)
+### Validation (`src/template_pitch_deck/token_resolution.py`, `src/template_pitch_deck/cliche_lint.py`, `src/template_pitch_deck/diligence_audit.py`)
 
 Three independent gates: unresolved-token detection (raises, never silently
 ships a `{{TOKEN}}` literal), cliché denylist (word-boundary regex,
@@ -151,7 +151,7 @@ uv run python projects/templates/template_pitch_deck/scripts/30_audit_diligence.
 ## See also
 
 - [`README.md`](README.md)
-- [`manuscript/README.md`](manuscript/README.md)
+- [`docs/manuscript/README.md`](docs/manuscript/README.md)
 - [`src/README.md`](src/README.md)
 - Memory and decision records: [`../../../docs/rules/memory_and_decision_records.md`](https://github.com/docxology/template/blob/main/docs/rules/memory_and_decision_records.md)
 

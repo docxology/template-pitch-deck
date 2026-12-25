@@ -75,8 +75,8 @@ PIPELINE_STAGES_MERMAID = """flowchart TB
 """
 
 # Every node names a mechanism that actually exists in this repo — none are
-# aspirational. Source per node: token audit -> src/token_resolution.py;
-# cliche lint -> src/cliche_lint.py; diligence citations -> src/diligence_audit.py;
+# aspirational. Source per node: token audit -> src/template_pitch_deck/token_resolution.py;
+# cliche lint -> src/template_pitch_deck/cliche_lint.py; diligence citations -> src/template_pitch_deck/diligence_audit.py;
 # no-mocks policy -> root CLAUDE.md "No Mocks Policy"; coverage floors ->
 # this project's pyproject.toml (fail_under=90); exemplar CI runs from the
 # docxology/template monorepo; reproducibility invariant -> reportlab

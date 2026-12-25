@@ -1,4 +1,4 @@
-"""No-mocks tests for src/token_resolution.py."""
+"""No-mocks tests for src/template_pitch_deck/token_resolution.py."""
 
 from __future__ import annotations
 

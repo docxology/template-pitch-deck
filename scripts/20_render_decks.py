@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage-02 analysis: render the six pitch-deck artifacts.
 
-Thin wrapper around ``src/render_orchestration.py::render_all_decks`` — see
+Thin wrapper around ``src/template_pitch_deck/render_orchestration.py::render_all_decks`` — see
 that module's docstring for the audit → resolve → budget-filter → render
 pipeline it runs per deck length. Every format declared by
 ``project_config.deck.formats`` is required: the producer fails rather than

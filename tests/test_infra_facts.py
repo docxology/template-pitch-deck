@@ -1,4 +1,4 @@
-"""No-mocks tests for src/infra_facts.py — real repo introspection."""
+"""No-mocks tests for src/template_pitch_deck/infra_facts.py — real repo introspection."""
 
 from __future__ import annotations
 

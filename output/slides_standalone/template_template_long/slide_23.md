@@ -3,7 +3,7 @@
 *Slide 23 of 57 — template_template pitch, long deck — kind: `content`*
 
 - Every number on the previous two slides was read live from template_template's own manuscript/config.yaml and this monorepo's generated coverage report — not typed into this YAML file by hand.
-- src/deck_tokens.py::build_deck_tokens is the function that did the reading; you can run it yourself and get the same numbers.
+- src/template_pitch_deck/deck_tokens.py::build_deck_tokens is the function that did the reading; you can run it yourself and get the same numbers.
 - A token-resolution audit fails this deck's own build if any of these values ever go missing.
 
 ---
