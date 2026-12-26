@@ -1,4 +1,4 @@
-# Documentation index — compliance-template-pitch-deck
+# Documentation index — template-pitch-deck
 
 | Document | Purpose |
 | --- | --- |
