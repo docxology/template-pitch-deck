@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.14.0"
+
+      - name: Check out pinned template reference as sibling
+        run: |
+          REF=107bb62db19fa293f1d0520323faa6a79fd8d5a1
+          TARGET="$(dirname "$GITHUB_WORKSPACE")/template"
+          mkdir -p "$TARGET"
+          git -C "$TARGET" init -q
+          git -C "$TARGET" remote add origin https://github.com/docxology/template.git
+          git -C "$TARGET" fetch --depth 1 origin "$REF"
+          git -C "$TARGET" checkout -q FETCH_HEAD
+
+      - name: Prepare locked standalone environment
+        run: uv sync --locked --extra dev
+
+      - name: Run tests with coverage gate
+        run: .venv/bin/python -m pytest tests/ --cov=src --cov-fail-under=90

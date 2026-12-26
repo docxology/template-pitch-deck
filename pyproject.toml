@@ -18,7 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "research-project-template==5.3.0",
+    "research-project-template @ git+https://github.com/docxology/template.git@107bb62db19fa293f1d0520323faa6a79fd8d5a1",
     "pyyaml>=6.0",
     # `src/template_pitch_deck/content_loader.py`/`src/template_pitch_deck/render_orchestration.py` import
     # `infrastructure.rendering.slide_deck` — importing any single submodule
@@ -101,11 +101,7 @@ exclude_lines = [
 ]
 
 [tool.uv]
-# Inherits workspace settings from root pyproject.toml
-
-[tool.uv.sources]
-# Local preparation uses this checkout; standalone execution uses its admitted wheel.
-research-project-template = { path = "../../..", editable = true }
+# Standalone package repo: pins the declared 5.3.0 SDK commit (same as template_prose_project).
 
 # Compatibility contract for this independent exemplar release.
 [tool.template]
