@@ -19,6 +19,10 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Regenerated publication index reports the intended config version `2.0.0`.
 - Marked completed WR-01/WR-02 backlog rows done.
 
+## [2.0.0] - 2026-12-26
+
+Package metadata version alignment for the docxology public-repository standard compliance release. Zenodo publication status is unchanged: v2.0.0 remains the intended release and v1.0.0 remains the archived DOI edition.
+
 ## [1.0.0] - 2026-07-12
 
 ### Added

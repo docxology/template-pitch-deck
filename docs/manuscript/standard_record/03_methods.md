@@ -1,0 +1,3 @@
+# Methods and repository structure
+
+The Python package lives under `src/template_pitch_deck/` (`token_resolution.py`, `content_loader.py`, `deck_tokens.py`, `cliche_lint.py`, `deck_audit.py`, `diligence_audit.py`, `render_orchestration.py`, `standalone_slides.py`, chart/coverage/path modules) with thin scripts under `scripts/` and 15 test modules under `tests/`. Deck content lives in the `deck_content_*.yaml` variants alongside the manuscript config; rendering uses the pinned `docxology/template` SDK and real PDF/PPTX renderers described in `docs/standalone.md`, `docs/build.md`, and `docs/testing.md`.

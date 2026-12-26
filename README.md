@@ -161,3 +161,7 @@ monorepo (`projects/templates/template_pitch_deck`); the standalone repository
 ships no separate workflow. See the monorepo's
 [functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md)
 for commands and the evidence each lane establishes.
+
+## License
+
+This exemplar is released under the MIT License (see `LICENSE`); cite it with `CITATION.cff`.

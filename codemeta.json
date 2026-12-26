@@ -28,5 +28,5 @@
   ],
   "license": "https://spdx.org/licenses/MIT",
   "name": "template_pitch_deck: Reproducible, Validated Pitch-Deck Generation",
-  "version": "1.0.0"
+  "version": "2.0.0"
 }
