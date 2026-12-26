@@ -111,7 +111,7 @@ module paths now map to `src/template_pitch_deck/`. Current
 Run the probes from the prepared standalone project root with its declared SDK
 and admitted complete-source DATA described in [`AGENTS.md`](AGENTS.md#standalone-complete-source-data).
 
-- [ ] `WR-01` · P2 · Minor · Reject non-file or repository-escaping `source` citations.
+- [x] `WR-01` · P2 · Minor · Reject non-file or repository-escaping `source` citations. (Implemented in `diligence_audit.py::_citation_exists_on_disk`; covered by `tests/test_diligence_audit.py`.)
   - Outcome: a directory citation or an escaping path, including a symlink escape, is not valid fact evidence; a real contained file still passes.
   - Evidence: the original `src/template_pitch_deck/diligence_audit.py:58` `.exists()` check is now `_citation_exists_on_disk` in `src/template_pitch_deck/diligence_audit.py`; directory existence alone does not establish a confined regular file.
   - Acceptance / negative controls:
@@ -136,7 +136,7 @@ and admitted complete-source DATA described in [`AGENTS.md`](AGENTS.md#standalon
     ```
   - Dependencies/constraints: retain mandatory repository-root validation and offline defaults. Keep the existing absolute HTTP(S)-URL trust boundary without implying reachability or fetching the URL. Use regular-file and resolved containment checks, not an obsolete compatibility mode. Proving artifact: updated diligence tests with contained-file, directory, traversal, and symlink controls.
 
-- [ ] `WR-02` · P2 · Minor · Include speaker `notes` in fact-token citation scanning.
+- [x] `WR-02` · P2 · Minor · Include speaker `notes` in fact-token citation scanning. (Implemented in `diligence_audit.py::slide_text_blob`; covered by `tests/test_diligence_audit.py`.)
   - Outcome: fact tokens appearing only in notes require a `source` on non-title slides. `src/template_pitch_deck/content_loader.py` already resolves and cliché-lints notes; `diligence_audit.slide_text_blob` must scan the same factual surface.
   - Evidence: original `src/template_pitch_deck/diligence_audit.py:22` omitted notes from `find_tokens`; the corresponding current `slide_text_blob` still assembles title, bullets, stat, and quote fields.
   - Acceptance / negative control:
