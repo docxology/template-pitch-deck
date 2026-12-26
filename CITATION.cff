@@ -20,4 +20,4 @@ message: If you use this software, please cite it using the metadata from this f
 repository-code: https://github.com/docxology/template-pitch-deck
 title: 'template_pitch_deck: Reproducible, Validated Pitch-Deck Generation'
 type: software
-version: 1.0.0
+version: 2.0.0

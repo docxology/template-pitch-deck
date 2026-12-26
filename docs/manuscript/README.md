@@ -18,3 +18,7 @@ Two distinct things live here, deliberately kept apart:
 
 Sections: `00_abstract` · `01_introduction` · `02_deck_architecture` ·
 `03_content_and_validation` · `04_reproducibility` · `99_references`.
+
+## Standard record
+
+`standard_record/` contains the placeholder-free reading-order summary required by the docxology public-repository standard and listed in `config.yaml` `files`. The authored sections above remain template-render sources hydrated from deck content and repository facts.
