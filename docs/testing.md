@@ -21,5 +21,8 @@ No-mocks test suite for `src/`, 90%+ coverage required.
 `sys.path` regardless of which `pyproject.toml` pytest resolves as its
 rootdir/configfile for a given invocation.
 
-CI for this exemplar lives in the [docxology/template](https://github.com/docxology/template)
-monorepo; the standalone repository ships no `.github/workflows` file.
+In addition to the [monorepo checks](https://github.com/docxology/template),
+[standalone CI](../.github/workflows/ci.yml) checks out the pinned template,
+syncs the locked environment and runs pytest with a 90% coverage threshold.
+[Manuscript validation](../.github/workflows/manuscript-validation.yml) checks
+source files and rendered hashes separately.
