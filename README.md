@@ -156,9 +156,10 @@ Bound infrastructure file counts use the retained native Root Git inventory from
 
 Default CI builds this template's wheel and runs focused behavioral tests. Further
 hardening can add native slide rendering, accessibility and independently sourced diligence checks. The complete suites and native/provider acceptance remain opt-in;
-CI for this exemplar runs from the [docxology/template](https://github.com/docxology/template)
-monorepo (`projects/templates/template_pitch_deck`); the standalone repository
-ships no separate workflow. See the monorepo's
+the [docxology/template](https://github.com/docxology/template) monorepo checks
+`projects/templates/template_pitch_deck`. The standalone repository also has
+[CI](.github/workflows/ci.yml) with a 90% coverage threshold and a separate
+[manuscript check](.github/workflows/manuscript-validation.yml). See the monorepo's
 [functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md)
 for commands and the evidence each lane establishes.
 
