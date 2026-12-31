@@ -18,6 +18,14 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   editable `../../..` source.
 - Regenerated publication index reports the intended config version `2.0.0`.
 - Marked completed WR-01/WR-02 backlog rows done.
+- Resolved standalone TODO, skill, web-render and manuscript links, and
+  regenerated the tracked web render and composition receipt with the
+  canonical renderer (including the methodology page).
+- Regenerated `output/reports/artifact_manifest.json` from the current output
+  tree and both `.template-export.json` / `.template-publication-tree.json`
+  inventories from the tracked tree.
+- Pointed the vendored Compose build context and bind mount at the repository
+  root, and added the declared `.python-version` input for the Dockerfile.
 
 ## [2.0.0] - 2026-12-26
 

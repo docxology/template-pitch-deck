@@ -9,4 +9,15 @@ build and runtime before claiming operational acceptance.
 
 ### Start
 
-See `docs/CLOUD_DEPLOY.md` for the recommended usage patterns.
+The Compose file resolves its build context and source bind mount to the
+repository root (`../../../` from this directory), where `pyproject.toml`,
+`uv.lock` and `.python-version` are all tracked. Run it from the repository
+root:
+
+```bash
+docker compose -f _template_resources/infrastructure/docker/docker-compose.yml --profile dev up --build -d
+```
+
+Verify that all three dependency inputs exist in the context before invoking
+Compose; the Dockerfile copies them before installing dependencies. Native
+container execution remains an optional environment check.
